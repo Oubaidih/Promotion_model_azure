@@ -1,0 +1,130 @@
+#!/usr/bin/env python
+
+# Imports
+import argparse
+import pathlib
+
+from azureml.data.datapath import DataPath, DataPathComputeBinding
+from azureml.core import Dataset, Environment, Experiment, RunConfiguration, Workspace
+from azureml.core.authentication import InteractiveLoginAuthentication
+from azureml.core.compute import AmlCompute, ComputeTarget
+from azureml.core.compute_target import ComputeTargetException
+from azureml.core.datastore import Datastore
+from azureml.pipeline.core import (
+    Pipeline,
+    PipelineData,
+    PublishedPipeline,
+    PipelineParameter,
+)
+from azureml.pipeline.core.schedule import Schedule
+from azureml.pipeline.steps import PythonScriptStep
+
+#############################
+# Prepare the AML workspace #
+#############################
+
+# The tenant ID can be viewed in the Azure portal.
+# Click the "Directories + subscriptions" button in the top bar. It looks like a book with a funnel.
+# Copy-paste your directory ID into the tenant_id argument below.
+interactive_auth = InteractiveLoginAuthentication(
+    tenant_id="69c4b823-534e-4301-a2ff-44cac721ac0f"
+)
+
+# Download the workspace config.json from the AML portal and save it beside this script.
+ws = Workspace.from_config(path="config.json", auth=interactive_auth)
+
+##########################
+# Register training data #
+##########################
+default_datastore = ws.get_default_datastore()
+keyvault = ws.get_default_keyvault()
+
+
+# # Register the blob container as a Datastore
+training_datastore = Datastore.register_azure_blob_container(
+    workspace=ws,
+    datastore_name="ads_data",
+    container_name="content",
+    account_name=default_datastore.account_name,
+    account_key=keyvault.get_secret("storage-key"),
+)
+
+
+############################
+# Create a compute cluster #
+############################
+
+# Choose a name for your CPU cluster
+cpu_cluster_name = "cpu-cluster"
+
+# Verify that cluster does not exist already
+try:
+    cpu_cluster = ComputeTarget(workspace=ws, name=cpu_cluster_name)
+    print("Found existing cluster, use it.")
+except ComputeTargetException:
+    # To use a different region for the compute, add a location='<region>' parameter
+    compute_config = AmlCompute.provisioning_configuration(
+        vm_size="STANDARD_D2_V2",
+        max_nodes=4,
+        idle_seconds_before_scaledown=900,
+        tags={"Project": "AIEU"},
+    )
+    cpu_cluster = ComputeTarget.create(ws, cpu_cluster_name, compute_config)
+    cpu_cluster.wait_for_completion(show_output=True)
+
+
+#################
+# Add job steps #
+#################
+
+# --- Step 1: describe-data step ---
+
+# Use a curated environment for the describe-data script to run on a compute cluster
+# See https://docs.microsoft.com/en-us/azure/machine-learning/resource-curated-environments
+# for more info and a list of available curated environments
+step1_environment = Environment.get(
+    ws, name="AzureML-sklearn-0.24-ubuntu18.04-py37-cpu"
+)
+
+# Define a run configuration with the environment and compute target
+step1_run_config = RunConfiguration()
+step1_run_config.docker.use_docker = True
+step1_run_config.environment = step1_environment
+step1_run_config.target = ws.compute_targets[cpu_cluster_name]
+
+output_dataset = PipelineData("output_dataset")
+input_datapath = DataPath(
+    datastore=training_datastore, path_on_datastore="ads_data.csv"
+)
+input_path_parameter = PipelineParameter(
+    name="input_data", default_value=input_datapath
+)
+input_path = (input_path_parameter, DataPathComputeBinding(mode="mount"))
+
+describe_data_step = PythonScriptStep(
+    name="describe-data",
+    source_directory="scripts/describe_dataset",
+    script_name="describe_dataset.py",
+    arguments=["--input-path", input_path, "--output-dataset", output_dataset],
+    inputs=[input_path],
+    outputs=[output_dataset],
+    runconfig=step1_run_config,
+    allow_reuse=False,
+)
+
+# construct the pipeline
+pipeline_steps = [describe_data_step]
+pipeline = Pipeline(workspace=ws, steps=pipeline_steps)
+
+# # Check for errors in the pipeline.
+pipeline_errors = pipeline.validate()
+assert (
+    len(pipeline_errors) == 0
+), f"There are errors in the pipeline.\n{pipeline_errors}"
+
+
+experiment = Experiment(ws, "training-pipeline")
+
+# submit the pipeline
+pipeline_run = experiment.submit(pipeline)
+pipeline_run.wait_for_completion(show_output=True)

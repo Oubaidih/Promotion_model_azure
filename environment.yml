@@ -1,0 +1,27 @@
+name: aml-control
+channels:
+  - defaults
+dependencies:
+  - ca-certificates=2021.7.5
+  - certifi=2021.5.30
+  - libcxx=10.0.0
+  - libffi=3.3
+  - ncurses=6.2
+  - openssl=1.1.1k
+  - pip=21.1.3
+  - python=3.8.10
+  - readline=8.1
+  - setuptools=52.0.0
+  - sqlite=3.36.0
+  - tk=8.6.10
+  - wheel=0.36.2
+  - xz=5.2.5
+  - zlib=1.2.11
+  - pip:
+      - azureml-core==1.32.0
+      - azureml-pipeline==1.32.0
+      - azureml-pipeline-core==1.32.0
+      - azureml-pipeline-steps==1.32.0
+      - cloudpickle==1.6.0
+      - numpy==1.21.1
+      - python-dateutil==2.8.2
