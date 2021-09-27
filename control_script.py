@@ -105,8 +105,37 @@ describe_data_step = PythonScriptStep(
     allow_reuse=False,
 )
 
+# --- Step 2: model training step ---
+# Use a custom environment for the train-model script to run on a compute cluster
+try:
+    step2_environment = Environment.get(ws, name="train-model")
+except Exception:
+    step2_environment = Environment.from_conda_specification(
+        name="train-model", file_path="scripts/model/environment.yaml"
+    )
+    step2_environment.register(ws)
+
+# Define a run configuration with the environment and compute target
+step2_run_config = RunConfiguration()
+step2_run_config.docker.use_docker = True
+step2_run_config.environment = step2_environment
+step2_run_config.target = ws.compute_targets[cpu_cluster_name]
+
+# define pipeline parameter for setting seed in model script
+seed_parameter = PipelineParameter(name="input_data", default_value=755)
+
+model_train_step = PythonScriptStep(
+    name="train-model",
+    source_directory="scripts/model/",
+    script_name="model.py",
+    arguments=["--input-dataset", output_dataset],
+    inputs=[output_dataset],
+    runconfig=step2_run_config,
+    allow_reuse=False,
+)
+
 # construct the pipeline
-pipeline_steps = [describe_data_step]
+pipeline_steps = [describe_data_step, model_train_step]
 pipeline = Pipeline(workspace=ws, steps=pipeline_steps)
 
 # # Check for errors in the pipeline.
