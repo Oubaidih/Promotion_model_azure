@@ -94,7 +94,7 @@ step1_run_config.target = ws.compute_targets[cpu_cluster_name]
 
 output_dataset = PipelineData("output_dataset")
 input_datapath = DataPath(
-    datastore=training_datastore, path_on_datastore="ads_data.csv"
+    datastore=training_datastore, path_on_datastore="ads_data_20161101.csv"
 )
 input_path_parameter = PipelineParameter(
     name="input_data", default_value=input_datapath
