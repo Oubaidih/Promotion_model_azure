@@ -134,8 +134,40 @@ model_train_step = PythonScriptStep(
     allow_reuse=False,
 )
 
+# --- Step 3: Register the trained model ---
+# Use a custom environment for the train-model script to run on a compute cluster
+try:
+    step3_environment = Environment.get(ws, name="register-model")
+except Exception:
+    step3_environment = Environment.from_conda_specification(
+        name="register-model", file_path="scripts/register_model/environment.yaml"
+    )
+    step3_environment.register(ws)
+
+step3_run_config = RunConfiguration()
+step3_run_config.docker.use_docker = True
+step3_run_config.environment = step3_environment
+step3_run_config.target = ws.compute_targets[cpu_cluster_name]
+
+register_model_step = PythonScriptStep(
+    name="register-model",
+    source_directory="scripts/register_model",
+    script_name="register.py",
+    arguments=[
+        "--model_name",
+        "promotion-model",
+        "--model_path",
+        "outputs/model.joblib",
+    ],
+    runconfig=step3_run_config,
+    allow_reuse=False,
+)
+
+# Required, as there is no implicit data dependency between the train and register steps
+register_model_step.run_after(model_train_step)
+
 # construct the pipeline
-pipeline_steps = [describe_data_step, model_train_step]
+pipeline_steps = [describe_data_step, model_train_step, register_model_step]
 pipeline = Pipeline(workspace=ws, steps=pipeline_steps)
 
 # # Check for errors in the pipeline.
