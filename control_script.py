@@ -1,22 +1,13 @@
 #!/usr/bin/env python
 
 # Imports
-import argparse
-import pathlib
-
-from azureml.data.datapath import DataPath, DataPathComputeBinding
-from azureml.core import Dataset, Environment, Experiment, RunConfiguration, Workspace
+from azureml.core import Environment, Experiment, RunConfiguration, Workspace
 from azureml.core.authentication import InteractiveLoginAuthentication
 from azureml.core.compute import AmlCompute, ComputeTarget
 from azureml.core.compute_target import ComputeTargetException
 from azureml.core.datastore import Datastore
-from azureml.pipeline.core import (
-    Pipeline,
-    PipelineData,
-    PublishedPipeline,
-    PipelineParameter,
-)
-from azureml.pipeline.core.schedule import Schedule
+from azureml.data.datapath import DataPath, DataPathComputeBinding
+from azureml.pipeline.core import Pipeline, PipelineData, PipelineParameter
 from azureml.pipeline.steps import PythonScriptStep
 
 #############################
