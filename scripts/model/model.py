@@ -42,23 +42,6 @@ class PromotionModel:
         self.params = df.groupby("cat").apply(self.get_params, log=True)
         self.solution = self.optimize_promo(self.params)
 
-    def predict(self, X):
-        pass
-
-    def _remove_data(self) -> None:
-        for model in self.ols_models.values():
-            model.remove_data()
-        self.run = None
-
-    def save(self, filename: str = "output/model.joblib") -> None:
-        pathlib.Path(filename).parent.mkdir(parents=True, exist_ok=True)
-        self._remove_data()
-        joblib.dump(self, filename)
-
-    @staticmethod
-    def load(path) -> PromotionModel:
-        return joblib.load(path)
-
     # Model responsiveness of each category to ads/discounts
     def get_params(self, data: pd.DataFrame, *, log: bool = False) -> ndarray:
         """
@@ -254,6 +237,3 @@ if __name__ == "__main__":
             value=lift,
             description="Lift of optimized promotion vs. no promotion",
         )
-
-        # serialize and save the model
-        model.save("outputs/model.joblib")

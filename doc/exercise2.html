@@ -1,0 +1,106 @@
+<body>
+    <p>In this assignment, you will connect to a virtual learning lab with access to Azure resources and continue
+        building
+        your ML pipeline.</p>
+    <p>
+    <h1 id="instructions">Instructions</h1>
+    <h2 id="azure-machine-learning-exercise-2">Azure Machine Learning - Exercise 2</h2>
+    </p>
+    <ol>
+        <li>
+            <p>Launch your <a href="https://lms.statistics.com/mod/lti/view.php?id=94542">CloudShare environment</a></p>
+        </li>
+        <br>
+        <li>
+            Click the Windows Server 2019 Standard tab on the environment landing page.<br><img
+                src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/cloudshare-env-landing-page.png"
+                style="width:768px;" alt="Cloudshare Environment Landing Page">
+        </li>
+        <br>
+        <li>
+            Open VS Code in your Windows VM. The editor should open directly to <code>control_script.py</code>. If it
+            does not, then select "File" &gt; "Open Folder" and choose the "aieu-aml" folder located in "Documents".
+        </li>
+        <br>
+        <li>
+            Open a new VS Code terminal, "Terminal" &gt; "New Terminal". In the terminal, run
+            <code>git checkout aml-2</code>.
+        </li>
+        <br>
+        <li>
+            Read through <code>control_script.py</code>. Notice that there is a new pipeline step called
+            <code>model_train_step</code>. This step executes the <code>scripts/model/model.py</code> script,
+            passing in two parameters, one of which is the output
+            data from the <code>describe-data</code> step. The other parameter is a seed used to control model
+            reproducibility.<br>Additionally, the <code>model_train_step</code> specifies using a custom environment
+            that is built from a conda environment file located alonside <code>model.py</code> called
+            <code>environment.yaml</code>.
+        </li>
+        <br>
+        <li>
+            In the VS Code file explorer tab, open <code>model.py</code> and <code>helpers.py</code> located in the
+            <code>scripts/model</code> folder.
+        </li>
+        <br>
+        <li>
+            <code>helpers.py</code> contains some custom functions
+            for plotting and metric calculation. These functions are imported by
+            <code>model.py</code>.<br><code>model.py</code> contains the modeling
+            code. While the model itself isn't the main focus of this course, pay particular attention to usage of
+            the <code>run</code> variable. This variable is an instance of the AzureML SDK's <a
+                href="https://docs.microsoft.com/en-us/python/api/azureml-core/azureml.core.run(class)?view=azure-ml-py">Run
+                class</a>.
+            A <em>run</em> represents a single trial of an experiment and is used to monitor the asynchronous
+            execution of a trial, log metrics, and store the output of the trial. Here, we use the <code>run</code>
+            variable
+            to log metrics and artifacts through the <code>run.log()</code>, <code>run.log_row()</code>,
+            <code>run.log_residuals()</code>, and
+            <code>run.log_image()</code> methods.
+        </li>
+        <br>
+        <li>
+            After you have read through the new code, execute the pipeline in the same way that you did in exercise
+            1:
+            <pre><code class="lang-sh">$ python control_script.py</code></pre>
+        </li>
+        <br>
+        <li>
+            Open the Chrome browser and navigate to <a href="https://portal.azure.com">https://portal.azure.com</a>
+        </li>
+        <br>
+        <li>
+            Click the "Public Clouds" menu item in the left panel and log in to Azure using the credentials
+            provided.<br><img
+                src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/cloudshare-azure-credentials.png"
+                style="width:1024px;" alt="Cloudshare Azure Credentials">
+        </li>
+        <br>
+        <li>
+            Navigate to the "Machine Learning" service using the Azure portal search bar.<br><img
+                src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/aml-search-machine-learning.png"
+                style="width:1024px;" alt="Azure Portal Toolbar">
+        </li>
+        <br>
+        <li>
+            Click on the workspace named <code>cloudshare-aieu-aml-workspace</code> and click the "Launch Studio"
+            button in the center of the page.
+        </li>
+        <br>
+        <li>
+            Click on the most recently created run. If your new run has not showed up yet, grab a coffee or tea and come
+            back in a few minutes.
+        </li>
+        <br>
+        <li>
+            When the run completes, examine the results of the run. Clicking on the new <code>train-model</code> node in
+            the pipeline graph will open a window from the right containing logs, metrics, parameters, and artifacts
+            relating to the new pipeline step. Explore the metrics and images that were logged to to the run.
+            Some metrics are scalars, some tables, and others are custom structures representing a histogram.
+            The "Images" tab contains all the <code>matplotlib</code> charts created during the modeling step.
+        </li>
+        <br>
+        <li>
+            You have now completed AzureML Exercise 2.
+        </li>
+    </ol>
+</body>
