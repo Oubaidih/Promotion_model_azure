@@ -1,0 +1,93 @@
+<body>
+    <p>In this assignment, you will connect to a virtual learning lab with access to Azure resources and finish building
+        your ML pipeline.</p>
+    <p>
+    <h1 id="instructions">Instructions</h1>
+    <h2 id="azure-machine-learning-exercise-4">Azure Machine Learning - Exercise 4</h2>
+    </p>
+    <ol>
+        <li>
+            Launch your <a href="https://lms.statistics.com/mod/lti/view.php?id=94542">CloudShare environment</a>
+        </li>
+        <br>
+        <li>
+            Click the Windows Server 2019 Standard tab on the environment landing page.<br><img
+                src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/cloudshare-env-landing-page.png"
+                style="width:768px;" alt="Cloudshare Environment Landing Page">
+        </li>
+        <br>
+        <li>
+            Open VS Code in your Windows VM. The editor should open directly to <code>control_script.py</code>. If it
+            does not, then select "File" &gt; "Open Folder" and choose the "aieu-aml" folder located in "Documents".
+        </li>
+        <br>
+        <li>
+            Open a new VS Code terminal, "Terminal" &gt; "New Terminal". In the terminal, run
+            <code>git checkout aml-4</code>.
+        </li>
+        <br>
+        <li>In the VS Code file explorer tab, open <code>control_script.py</code></li>
+        <br>
+        <li>Examine the new code added in lines 186-216. This new code publishes the completed pipeline so that it may
+            be triggered via the SDK, RESTful web API, schedules, and/or events. Finally, it defines a shedule for the
+            published pipeline that reacts to events in the datastore. That is, when new files are added or existing
+            files are changed, the pipeline will execute with the path to the changed data passed into the pipeline via
+            a pipeline parameter.</li>
+        <li>
+            After you have read through the new code, execute the pipeline in the same way that you did in exercises
+            1 and 2:
+            <pre><code class="lang-sh">$ python control_script.py</code></pre>
+        </li>
+        <br>
+        <li>
+            Open the Chrome browser and navigate to <a href="https://portal.azure.com">https://portal.azure.com</a>
+        </li>
+        <br>
+        <li>
+            Click the "Public Clouds" menu item in the left panel and log in to Azure using the credentials
+            provided.<br><img
+                src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/cloudshare-azure-credentials.png"
+                style="width:1024px;" alt="Cloudshare Azure Credentials">
+        </li>
+        <br>
+        <li>
+            Navigate to the "Machine Learning" service using the Azure portal search bar.<br><img
+                src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/aml-search-machine-learning.png"
+                style="width:1024px;" alt="Azure Portal Toolbar">
+        </li>
+        <br>
+        <li>
+            Click on the workspace named <code>cloudshare-aieu-aml-workspace</code> and click the "Launch Studio"
+            button in the center of the page.
+        </li>
+        <br>
+        <li>Next, you will trigger the published pipeline using two different methods; through the Azure Machine
+            Learning Studio UI and by uploading a new data file to the registered datastore.
+        </li>
+        <br>
+        <li>First, go to "Pipelines", then select "Pipeline Endpoints" in tabs at the top. Select
+            "aieu-training-pipeline".
+            Click "Submit". Select "training-pipeline" from the experiment list. Change "Path" parameter to
+            "ads_data_20170201.csv".</li>
+        <br>
+        <li>Return to the "cloudshare-aieu-aml-workspace" details page. Click on the storage link in the "Essentials"
+            view. Select "Containers" from the left sidebar. Click on the "content" container. Select "Upload". Click
+            the file folder icon to select a file to upload. Find the code repository folder located in "Documents" and
+            upload the "data/ads_data_20170501.csv" file. </li>
+        <br>
+        <li>Return to your Azure Machine Learning Studio. Within a few minutes, the uploaded file should trigger the
+            published pipeline.</li>
+        <br>
+        <li>For more information about schedules and other pipeline trigger methods, read through the linked materials
+            below:
+            <ul>
+                <li><a href="https://docs.microsoft.com/en-us/azure/machine-learning/how-to-trigger-published-pipeline">How
+                        to trigger a published pipeline</a></li>
+            </ul>
+        </li>
+        <br>
+        <li>
+            You have now completed AzureML Exercise 4.
+        </li>
+    </ol>
+</body>
