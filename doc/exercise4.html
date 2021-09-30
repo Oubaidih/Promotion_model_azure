@@ -65,15 +65,35 @@
             Learning Studio UI and by uploading a new data file to the registered datastore.
         </li>
         <br>
-        <li>First, go to "Pipelines", then select "Pipeline Endpoints" in tabs at the top. Select
-            "aieu-training-pipeline".
-            Click "Submit". Select "training-pipeline" from the experiment list. Change "Path" parameter to
-            "ads_data_20170201.csv".</li>
+        <li>First, you will manually trigger the pipeline run through the Azure Maching Learning Studio UI.
+            <ul>
+                <li>Go to "Pipelines", then select "Pipeline Endpoints" in the tabs at the top.</li>
+                <li>Select "aieu-training-pipeline".</li>
+                <li>Click "Submit".</li>
+                <li>Select "training-pipeline" from the experiment list.</li>
+                <li>Change the "Path" parameter to "ads_data_20170201.csv".</li>
+                <li>Finally, click the "Submit" button to trigger the pipeline.</li>
+            </ul>
+            <br><img src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/aml-ui-trigger-pipeline.gif"
+                style="width:1024px;border: 1px solid black;"
+                alt="Trigger published pipeline in Azure Machine Learning Studio">
+        </li>
         <br>
-        <li>Return to the "cloudshare-aieu-aml-workspace" details page. Click on the storage link in the "Essentials"
-            view. Select "Containers" from the left sidebar. Click on the "content" container. Select "Upload". Click
-            the file folder icon to select a file to upload. Find the code repository folder located in "Documents" and
-            upload the "data/ads_data_20170501.csv" file. </li>
+        <li>Next, you will trigger the pipeline by uploading a new data file to the datastore.
+            <ul>
+                <li>Return to the "cloudshare-aieu-aml-workspace" details page.</li>
+                <li>Click on the storage link in the "Essentials" view.</li>
+                <li>Select "Containers" from the left sidebar.</li>
+                <li>Click on the "content" container.</li>
+                <li>Select "Upload".</li>
+                <li>Click the file folder icon to select a file to upload.</li>
+                <li>Find the code repository folder located in "Documents" and
+                    upload the "data/ads_data_20170501.csv" file.</li>
+            </ul>
+            <br>
+            <img src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/aml-datastore-trigger-pipeline.gif"
+                style="width:1024px;border: 1px solid black;" alt="Trigger published pipeline with Datastore event">
+        </li>
         <br>
         <li>Return to your Azure Machine Learning Studio. Within a few minutes, the uploaded file should trigger the
             published pipeline.</li>
