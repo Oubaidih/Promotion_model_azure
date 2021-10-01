@@ -1,0 +1,149 @@
+<body>
+    <p>In this assignment, you will connect to a virtual learning lab with access to Azure resources and configure event
+        notifications for your ML pipeline.
+    </p>
+    <h1 id="prerequisites">Prerequisites</h1>
+    <p>In order to successfully complete this exercise, you will need a Gmail account. If you don't already have one,
+        you can <a
+            href="https://accounts.google.com/signup/v2/webcreateaccount?hl=en&flowName=GlifWebSignIn&flowEntry=SignUp">create
+            one here.</a></p>
+    <p>
+    <h1 id="instructions">Instructions</h1>
+    <h2 id="azure-machine-learning-exercise-5">Azure Machine Learning - Exercise 5</h2>
+    </p>
+    <ol>
+        <li>
+            Launch your <a href="https://lms.statistics.com/mod/lti/view.php?id=94542">CloudShare environment</a>
+        </li>
+        <br>
+        <li>
+            Click the Windows Server 2019 Standard tab on the environment landing page.<br><img
+                src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/cloudshare-env-landing-page.png"
+                style="width:768px;border: 1px solid black;" alt="Cloudshare Environment Landing Page">
+        </li>
+        <br>
+        <li>
+            Open VS Code in your Windows VM. The editor should open directly to <code>control_script.py</code>. If it
+            does not, then select "File" &gt; "Open Folder" and choose the "aieu-aml" folder located in "Documents".
+        </li>
+        <br>
+        <li>
+            Open the Chrome browser and navigate to <a href="https://portal.azure.com">https://portal.azure.com</a>
+        </li>
+        <br>
+        <li>
+            Click the "Public Clouds" menu item in the left panel and log in to Azure using the credentials
+            provided.<br><img
+                src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/cloudshare-azure-credentials.png"
+                style="width:1024px;border: 1px solid black;" alt="Cloudshare Azure Credentials">
+        </li>
+        <br>
+        <li>
+            Navigate to the "Event Hubs" service using the Azure portal search bar.<br><img
+                src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/aml-search-event-hubs.png"
+                style="width:1024px;border: 1px solid black;" alt="Azure Portal Toolbar">
+        </li>
+        <li>First we need to create an Event Hub namespace.
+            <ul>
+                <li>Select "Create".</li>
+                <li>Select a Resource Group.</li>
+                <li>Enter a Namespace name.</li>
+                <li>Select the "Basic" pricing tier.</li>
+                <li>Click "Review + Create".</li>
+                <li>Click "Create".</li>
+            </ul>
+        </li>
+        <li>Next, we'll create an Event Hub endpoint.
+            <ul>
+                <li>Click on the namespace you just created.</li>
+                <li>Select "+ Event Hub" from the top tabs.</li>
+                <li>Fill in a name for your Event Hub.</li>
+                <li>Leave all remaining options as default.</li>
+                <li>Click "Create".</li>
+            </ul>
+        </li>
+        <br>
+        <li>Finally, we will create a Logic App that sends an email in response to ML Pipeline complete runs.
+            <ul>
+                <li>Return to the Azure Machine Learning Service and click on the workspace named
+                    <code>cloudshare-aieu-aml-workspace</code>.
+                </li>
+                <li>Select "Events" from the sidebar menu.<br><img
+                        src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/aml-workspace-menu-events.png"
+                        style="width:768px;border: 1px solid black;"
+                        alt="Azure Machine Learning Workspace Menu - Events"></li>
+                <li>Click "Get Started" and then select "Logic Apps".</li>
+                <li>Select "Cloudshare" fromt he Tenant dropdown menu and then click "Sign In".</li>
+                <li>A new tab will open to select the account to sign in with. Select the "cloudsharelabs.com" account.
+                </li>
+                <li>Click on the "Continue" button.</li>
+                <li>You will be taken back to the Logic Apps Designer with a single box open called "When a resource
+                    event occurs".</li>
+                <li>Select "Microsoft.MachineLearningServices.Workspaces" from the Resource Type dropdown menu.</li>
+                <li>Select "Microsoft.MachineLearningServices.RunCompleted" from the Event Type Item -1 dropdown menu.
+                    You may add as many events to the subscription as you wish by clicking "+ Add new item" and
+                    selecting another event type</li>
+                <li>Click the "+ New step" button below the form.</li>
+                <li>In the search bar that opens, search for "Gmail".</li>
+                <li>Select "Send email (V2)" from the list of actions.</li>
+                <li>Enter a name for your Gmail connection. Something simple like "gmail-connection" is fine.</li>
+                <li>Click "Sign in".</li>
+                <li>A Gmail sign-in window will open. Sign in using your Gmail credentials and accept the terms and
+                    conditions.<br>NOTE: When this class ends, the Azure environment will be deleted and the connection
+                    will be broken.</li>
+                <li>After the Gmail connector has been configured to send emails from your account, a new box will open
+                    in the Logic Apps Designer.</li>
+                <li>Enter your own email address in the "To" textbox.</li>
+                <li>Select "Subject" and "Body" from the "Add new parameter" dropdown menu.</li>
+                <li>Click into the Subject text box, then click on "Add Dynamic Content"</li>
+                <li>Select "Subject".<br><img
+                        src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/aml-logic-app-dynamic-content.png"
+                        style="width:1024px;border: 1px solid black;" alt="Logic Apps Dynamic Content"></li>
+                <li>Click into the Body text box and again click on "Add Dynamic Content".</li>
+                <li>Select "Body" from the list of options.</li>
+                <li>Click "Save As" in the upper-left corner.</li>
+                <li>Enter a name for your Logic App then click "Create".</li>
+                <li>After the Logic App successfully creates, you can navigate away from the Logic Apps Designer. Don't
+                    worry about "unsaved edits" warnings. Just click "OK".</li>
+                <li>The email that you will recieve will be a mess of JSON. However, the Logic Apps Designer has many
+                    filters and expressions that you can use to template the emails. This example shows the basic
+                    functionality.</li>
+            </ul>
+        </li>
+        <br>
+        <li>Let's manually trigger the pipeline run so we can test our configured email alert.
+            <ul>
+                <li>Go to "Pipelines", then select "Pipeline Endpoints" in the tabs at the top.</li>
+                <li>Select "aieu-training-pipeline".</li>
+                <li>Click "Submit".</li>
+                <li>Select "training-pipeline" from the experiment list.</li>
+                <li>Change the "Path" parameter to "ads_data_20170201.csv".</li>
+                <li>Finally, click the "Submit" button to trigger the pipeline.</li>
+            </ul>
+            <br><img src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/aml-ui-trigger-pipeline.gif"
+                style="width:1024px;border: 1px solid black;"
+                alt="Trigger published pipeline in Azure Machine Learning Studio">
+        </li>
+        <br>
+        <li>You may have to wait for 5 minutes or more for the pipeline to start and the notification to be sent. Be
+            patient.</li>
+        <br>
+        <li>For more information about notifications and Logic Apps, read through the linked materials
+            below:
+            <ul>
+                <li><a
+                        href="https://docs.microsoft.com/en-us/azure/machine-learning/how-to-use-event-grid#example-send-email-alerts">Trigger
+                        applications, processes, or CI/CD workflows based on Azure Machine Learning events (preview)</a>
+                </li>
+                <li><a href="https://docs.microsoft.com/en-us/azure/logic-apps/logic-apps-overview">What is Azure Logic
+                        Apps?</a></li>
+                <li><a href="https://docs.microsoft.com/en-us/azure/logic-apps/logic-apps-perform-data-operations">Perform
+                        data operations in Logic Apps</a></li>
+            </ul>
+        </li>
+        <br>
+        <li>
+            You have now completed AzureML Exercise 5.
+        </li>
+    </ol>
+</body>
