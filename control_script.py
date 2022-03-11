@@ -173,8 +173,38 @@ register_model_step = PythonScriptStep(
 # Required, as there is no implicit data dependency between the train and register steps
 register_model_step.run_after(model_train_step)
 
+# --- Step 4: Notify that the pipeline is complete ---
+
+try:
+    step4_environment = Environment.get(ws, name="notify")
+except Exception:
+    step4_environment = Environment.from_conda_specification(
+        name="notify", file_path="scripts/notify/environment.yaml"
+    )
+    step4_environment.register(ws)
+
+step4_run_config = RunConfiguration()
+step4_run_config.docker.use_docker = True
+step4_run_config.environment = step4_environment
+step4_run_config.target = ws.compute_targets[cpu_cluster_name]
+
+notification_step = PythonScriptStep(
+    name="notify",
+    source_directory="scripts/notify",
+    script_name="notify.py",
+    arguments=[
+        "--model_name",
+        "promotion-model",
+    ],
+    runconfig=step4_run_config,
+    allow_reuse=False,
+)
+
+# Required, as there is no implicit data dependency between the notify and register steps
+notification_step.run_after(register_model_step)
+
 # construct the pipeline
-pipeline_steps = [describe_data_step, model_train_step, register_model_step]
+pipeline_steps = [describe_data_step, model_train_step, register_model_step, notification_step]
 pipeline = Pipeline(workspace=ws, steps=pipeline_steps)
 
 # # Check for errors in the pipeline.

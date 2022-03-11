@@ -1,7 +1,7 @@
 <body>
-    <p>In this assignment, you will connect to a virtual learning lab with access to Azure resources and configure event
-        notifications for your ML pipeline.
-    </p>
+    <p>In this assignment, you will connect to a virtual learning lab with access to Azure resources and finish building
+        your ML pipeline.</p>
+    <p>
     <h1 id="instructions">Instructions</h1>
     <h2 id="azure-machine-learning-exercise-5">Azure Machine Learning - Exercise 5</h2>
     </p>
@@ -22,6 +22,33 @@
         </li>
         <br>
         <li>
+            Open a new VS Code terminal, "Terminal" &gt; "New Terminal". In the terminal, run
+            <code>git checkout aml-5</code>.
+        </li>
+        <br>
+        <li>In the VS Code file explorer tab, open <code>notify.py</code> located in the <code>scripts/notify</code>
+            folder.</li>
+        <br>
+        <li>
+            Read through <code>control_script.py</code>. Notice that there is a new pipeline step called
+            <code>notification_step</code>. This step executes the <code>scripts/notify/notify.py</code> script,
+            passing in one parameter which is the name of the model.<br>Additionally, the <code>notification_step</code> 
+            has to be explicitly chained after the <code>register_model_step</code>, because there is no input dependency from the register
+            step.
+        </li>
+        <br>
+        <li>
+            Read through <code>notify.py</code>. Note that there are a few places that information about the previous
+            run is gathered.  This information can be passed to a notification system to so indicate the successful 
+            completion of a run.  For simplicity, we are just logging some of this information on line 49. 
+        </li>
+        <br>
+        <li>
+            After you have read through the new code, execute the pipeline in the same way that you did in previous exercises:
+            <pre><code class="lang-sh">$ python control_script.py</code></pre>
+        </li>
+        <br>
+        <li>
             Open the Chrome browser and navigate to <a href="https://portal.azure.com">https://portal.azure.com</a>
         </li>
         <br>
@@ -33,107 +60,26 @@
         </li>
         <br>
         <li>
-            Navigate to the "Event Hubs" service using the Azure portal search bar.<br><img
-                src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/aml-search-event-hubs.png"
+            Navigate to the "Machine Learning" service using the Azure portal search bar.<br><img
+                src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/aml-search-machine-learning.png"
                 style="width:1024px;border: 1px solid black;" alt="Azure Portal Toolbar">
         </li>
-        <li>First we need to create an Event Hub namespace.
-            <ul>
-                <li>Select "Create".</li>
-                <li>Select a Resource Group.</li>
-                <li>Enter a Namespace name.</li>
-                <li>Select the "Basic" pricing tier.</li>
-                <li>Click "Review + Create".</li>
-                <li>Click "Create".</li>
-            </ul>
-        </li>
-        <li>Next, we'll create an Event Hub endpoint.
-            <ul>
-                <li>Click on the namespace you just created.</li>
-                <li>Select "+ Event Hub" from the top tabs.</li>
-                <li>Fill in a name for your Event Hub.</li>
-                <li>Leave all remaining options as default.</li>
-                <li>Click "Create".</li>
-            </ul>
+        <br>
+        <li>
+            Click on the workspace named <code>cloudshare-aieu-aml-workspace</code> and click the "Launch Studio"
+            button in the center of the page.
         </li>
         <br>
-        <li>Finally, we will create a Logic App that sends an email in response to ML Pipeline complete runs.
-            <ul>
-                <li>Return to the Azure Machine Learning Service and click on the workspace named
-                    <code>cloudshare-aieu-aml-workspace</code>.
-                </li>
-                <li>Select "Events" from the sidebar menu.<br><img
-                        src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/aml-workspace-menu-events.png"
-                        style="width:768px;border: 1px solid black;"
-                        alt="Azure Machine Learning Workspace Menu - Events"></li>
-                <li>Click "Get Started" and then select "Logic Apps".</li>
-                <li>Select "Cloudshare" fromt he Tenant dropdown menu and then click "Sign In".</li>
-                <li>A new tab will open to select the account to sign in with. Select the "cloudsharelabs.com" account.
-                </li>
-                <li>Click on the "Continue" button.</li>
-                <li>You will be taken back to the Logic Apps Designer with a single box open called "When a resource
-                    event occurs".</li>
-                <li>Select "Microsoft.MachineLearningServices.Workspaces" from the Resource Type dropdown menu.</li>
-                <li>Select "Microsoft.MachineLearningServices.RunCompleted" from the Event Type Item -1 dropdown menu.
-                    You may add as many events to the subscription as you wish by clicking "+ Add new item" and
-                    selecting another event type</li>
-                <li>Click the "+ New step" button below the form.</li>
-                <li>In the search bar that opens, search for "Outlook".</li>
-                <li>Select "Send email (V2)" from the list of actions.</li>
-                <li>Enter a name for your Outlook connection. Something simple like "outlook-connection" is fine.</li>
-                <li>Click "Sign in".</li>
-                <li>A Outlook sign-in window will open. Sign in using your Outlook credentials and accept the terms and
-                    conditions.<br>NOTE: When this class ends, the Azure environment will be deleted and the connection
-                    will be broken.</li>
-                <li>After the Outlook connector has been configured to send emails from your account, a new box will open
-                    in the Logic Apps Designer.</li>
-                <li>Enter your own email address in the "To" textbox.</li>
-                <li>Select "Subject" and "Body" from the "Add new parameter" dropdown menu.</li>
-                <li>Click into the Subject text box, then click on "Add Dynamic Content"</li>
-                <li>Select "Subject".<br><img
-                        src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/outlook-email-dynamic-content.png"
-                        style="width:1024px;border: 1px solid black;" alt="Logic Apps Dynamic Content"></li>
-                <li>Click into the Body text box and again click on "Add Dynamic Content".</li>
-                <li>Select "Body" from the list of options.</li>
-                <li>Click "Save As" in the upper-left corner.</li>
-                <li>Enter a name for your Logic App then click "Create".</li>
-                <li>After the Logic App successfully creates, you can navigate away from the Logic Apps Designer. Don't
-                    worry about "unsaved edits" warnings. Just click "OK".</li>
-                <li>The email that you will recieve will be a mess of JSON. However, the Logic Apps Designer has many
-                    filters and expressions that you can use to template the emails. This example shows the basic
-                    functionality.</li>
-            </ul>
+        <li>
+            Click on the most recently created run. If your new run has not showed up yet, grab a coffee or tea and come
+            back in a few minutes.
         </li>
         <br>
-        <li>Let's manually trigger the pipeline run so we can test our configured email alert.
-            <ul>
-                <li>Go to "Pipelines", then select "Pipeline Endpoints" in the tabs at the top.</li>
-                <li>Select "aieu-training-pipeline".</li>
-                <li>Click "Submit".</li>
-                <li>Select "training-pipeline" from the experiment list.</li>
-                <li>Change the "Path" parameter to "ads_data_20170201.csv".</li>
-                <li>Finally, click the "Submit" button to trigger the pipeline.</li>
-            </ul>
-            <br><img src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/aml-ui-trigger-pipeline.gif"
-                style="width:1024px;border: 1px solid black;"
-                alt="Trigger published pipeline in Azure Machine Learning Studio">
-        </li>
-        <br>
-        <li>You may have to wait for 5 minutes or more for the pipeline to start and the notification to be sent. Be
-            patient.</li>
-        <br>
-        <li>For more information about notifications and Logic Apps, read through the linked materials
-            below:
-            <ul>
-                <li><a
-                        href="https://docs.microsoft.com/en-us/azure/machine-learning/how-to-use-event-grid#example-send-email-alerts">Trigger
-                        applications, processes, or CI/CD workflows based on Azure Machine Learning events (preview)</a>
-                </li>
-                <li><a href="https://docs.microsoft.com/en-us/azure/logic-apps/logic-apps-overview">What is Azure Logic
-                        Apps?</a></li>
-                <li><a href="https://docs.microsoft.com/en-us/azure/logic-apps/logic-apps-perform-data-operations">Perform
-                        data operations in Logic Apps</a></li>
-            </ul>
+        <li>
+            When the run completes, examine the results of the run. Again, clicking on the <code>notify</code> node
+            in
+            the pipeline graph will open a window from the right containing logs, metrics, parameters, and artifacts
+            relating to the pipeline step.  You can also see the output from your 'notification' log message.
         </li>
         <br>
         <li>
