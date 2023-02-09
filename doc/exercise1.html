@@ -1,4 +1,5 @@
 <body>
+    <link rel="stylesheet" href="styles.css">
     <p>In this assignment, you will connect to a virtual learning lab with access to Azure resources and begin to set up
         your ML pipeline.</p>
     <p>
@@ -39,12 +40,39 @@
             not, then select "File" &gt; "Open Folder" and choose the "aieu-aml" folder located in "Documents".
         </li>
         <br>
-        <li>Edit <code>describe_dataset.py</code>. Use the <code>pandas</code> <a
+        <li>Edit <code>describe_dataset.py</code>. Use a pandas function to print a slice of the dataframe and another to print summary statistics about the dataframe columns.</li>
+        <br>
+        <button type="button" class="collapsible">Hint Level 1</button>
+        <div class="content">
+            <p>Use the <code>pandas</code> <a
                 href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.head.html?highlight=head#pandas.DataFrame.head">head</a>
             function to print a slice of the dataframe.
             Use the <a
                 href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.describe.html">describe</a>
-            function to print summary statistics about the dataframe columns.</li>
+            function to print summary statistics about the dataframe columns.  Wrap your pandas functions in print() statements so that the output will be captured in AML logs</p>
+        </div>
+        <br>
+        <br>
+        <button type="button" class="collapsible">Hint Level 2</button>
+        <div class="content">
+            <p>
+                Copy and paste the code block shown below into <code>describe_dataset.py</code> at line 18.
+            </p>
+            <pre>
+                <code>
+          
+                # The head() function will provide a slice of the dataframe
+                print(df.head())
+                                    
+                # The describe() function will provide a summary statistics of 
+                # the columns in the dataframe
+                print(df.describe())
+
+
+                </code>
+            </pre>
+        </div>
+        <br>
         <br>
         <li>Run the control script using a <a href="https://code.visualstudio.com/docs/editor/integrated-terminal">VS
                 Code
@@ -73,11 +101,13 @@
                 src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/azure-ml-studio.png"
                 style="width:1024px;border: 1px solid black;" alt="Azure Machine Learning Studio"></li>
         <br>
-        <li>Click on the most recently created run.</li>
+        <li>Click on <code>Run 1</code> if this is the first time executing the script. Otherwise, click the most
+            recently
+            created run.</li>
         <br>
         <li>Explore the pipeline output logs. Click on the <code>describe-data</code> pipeline step. Then select
             "Outputs +
-            logs" &gt; "user_logs" &gt; "std_log.txt". By default, this is where a pipeline step will capture
+            logs" &gt; "azureml-logs" &gt; "70_driver_log.txt". By default, this is where a pipeline step will capture
             output from <a href="https://en.wikipedia.org/wiki/Standard_streams">stdout</a> (e.g. Python
             <code>print()</code> statements and logging statements)<br><img
                 src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/aml-pipeline-run-1.png"
@@ -88,6 +118,34 @@
             familiarize
             yourself.</li>
     </ol>
+    <h2 id="azure-machine-learning-exercise-1">Azure Machine Learning - Exercise 1 Challenge</h2>
+    <ol>
+        <p>We are offering a challenge here to fetch code from another location and integrate it with your Exercise 1 pipeline.
+
+            Sometimes the data we need to build a pipeline around does not exist in a flat file, but is exposed through an API.  Let's practice fetching some data from an API in our pipeline.  There is a website that provides dummy data called <a href="dummyapi.io">dummyapi.io</a>.  Go to this website and setup an account that you can use to fetch dummy data.  You will need to generate an app id and supply that in your header request to the service.  
+            
+            Once you have connected, just fetch some data and run the `describe` function on that data.  </p>
+        <br>
+    </ol>
     <p><br></p>
     <p><br></p>
+    <script>
+        var coll = document.getElementsByClassName("collapsible");
+        var i;
+
+        for (i = 0; i < coll.length; i++) {
+        coll[i].addEventListener("click", function() {
+            this.classList.toggle("active");
+            var content = this.nextElementSibling;
+            if (content.style.display === "block") {
+            content.style.display = "none";
+            } else {
+            content.style.display = "block";
+            }
+        });
+}
+    </script>
 </body>
+
+
+
