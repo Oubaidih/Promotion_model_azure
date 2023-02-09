@@ -124,15 +124,10 @@ step2_run_config.target = ws.compute_targets[cpu_cluster_name]
 # define pipeline parameter for setting seed in model script
 seed_parameter = PipelineParameter(name="input_data", default_value=755)
 
-model_train_step = PythonScriptStep(
-    name="train-model",
-    source_directory="scripts/model/",
-    script_name="model.py",
-    arguments=["--input-dataset", output_dataset],
-    inputs=[output_dataset],
-    runconfig=step2_run_config,
-    allow_reuse=False,
-)
+##### YOUR CODE HERE #####
+
+##### YOUR CODE HERE #####
+
 
 # construct the pipeline
 pipeline_steps = [describe_data_step, model_train_step]
