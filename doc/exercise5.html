@@ -40,8 +40,58 @@
         <li>
             Read through <code>notify.py</code>. Note that there are a few places that information about the previous
             run is gathered.  This information can be passed to a notification system to so indicate the successful 
-            completion of a run.  For simplicity, we are just logging some of this information on line 49. 
+            completion of a run.  For simplicity, we are just looking to log some of this information. On line 49, please write
+            out to the logger that the Pipeline has succeeded, along with the name of the model and a link to the run.
         </li>
+        <br>
+        <br>
+        <button type="button" class="collapsible" style="background-color: #eee;
+        color: #444;
+        cursor: pointer;
+        padding: 18px;
+        width: 100%;
+        border: none;
+        text-align: left;
+        outline: none;
+        font-size: 15px;">A Little Help, Please...</button>
+        <div class="content" style=" padding: 0 18px;
+        display: none;
+        overflow: hidden;
+        background-color: #f1f1f1;">
+            <p>
+                You can use <code>logger.info()</code> to notify that the pipeline was successful, get the name of the model using
+                <code>args.model_name</code> and use the variable <code>link_to_run</code> to provide the link to the pipeline run.
+            </p>
+        </div>
+        <br>
+        <br>
+        <button type="button" class="collapsible" style="background-color: #eee;
+        color: #444;
+        cursor: pointer;
+        padding: 18px;
+        width: 100%;
+        border: none;
+        text-align: left;
+        outline: none;
+        font-size: 15px;">Okay... I give up</button>
+        <div class="content" style=" padding: 0 18px;
+        display: none;
+        overflow: hidden;
+        background-color: #f1f1f1;">
+        <br>
+        <p>
+            Insert the following code snippet at line 49 in the <code>notify.py</code> file.
+        </p>
+         <h3><code>notify.py</code></h3>
+         <br>
+            <pre>
+                <code>
+                    logger.info("Pipeline %s succeeded!  Here is the link to view more %s", args.model_name, link_to_run)
+                </code>
+            </pre>
+        </div>
+        <br>
+        <br>
         <br>
         <li>
             After you have read through the new code, execute the pipeline in the same way that you did in previous exercises:
@@ -86,4 +136,22 @@
             You have now completed AzureML Exercise 5.
         </li>
     </ol>
+    <p><br></p>
+    <p><br></p>
+    <script>
+        var coll = document.getElementsByClassName("collapsible");
+        var i;
+
+        for (i = 0; i < coll.length; i++) {
+        coll[i].addEventListener("click", function() {
+            this.classList.toggle("active");
+            var content = this.nextElementSibling;
+            if (content.style.display === "block") {
+            content.style.display = "none";
+            } else {
+            content.style.display = "block";
+            }
+        });
+}
+    </script>
 </body>
