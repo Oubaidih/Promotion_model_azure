@@ -17,7 +17,7 @@
         </li>
         <br>
         <li>
-            Open VS Code in your Windows VM. The editor should open directly to <code>control_script.py</code>. If it
+            Open VS Codevc in your Windows VM. The editor should open directly to <code>control_script.py</code>. If it
             does not, then select "File" &gt; "Open Folder" and choose the "aieu-aml" folder located in "Documents".
         </li>
         <br>
@@ -30,21 +30,87 @@
             folder.</li>
         <br>
         <li>
-            Read through <code>model.py</code>. Note that there are new methods for the <code>PromotionModel</code>
-            class.
-            Specifically, the new methods include <code>save()</code>, <code>load()</code>, and
-            <code>_remove_data()</code> functions.<br>
-            The <code>_remove_data()</code> function strips out training data from the sub-models in preparation for
-            serialization
-            with the <code>save()</code> method. This reduces the size of the saved model object for better save/load
-            performance.<br>
-            The <code>save()</code> method serializes the <code>PromotionModel</code> object so that it can be uploaded
-            and registered
-            with the AzureML service. <br>By registering the model, it can later be used by inference
-            pipelines/endpoints.
-            The <code>load()</code>
-            method helps facilitate loading a saved model.
+            For this exercise, we will be looking to add 3 new methods to the PromotionModel class.  These 3 methods
+            will include <code>save()</code>, <code>load()</code> and <code>_remove_data()</code>. 
+            The _remove_data() function strips out training data from the sub-models in preparation for serialization with the save() method. This reduces the size of the saved model object for better save/load performance.
+The save() method serializes the PromotionModel object so that it can be uploaded and registered with the AzureML service.
+By registering the model, it can later be used by inference pipelines/endpoints. The load() method helps facilitate loading a saved model.
+
         </li>
+        <br>
+        <br>
+        <button type="button" class="collapsible" style="background-color: #eee;
+        color: #444;
+        cursor: pointer;
+        padding: 18px;
+        width: 100%;
+        border: none;
+        text-align: left;
+        outline: none;
+        font-size: 15px;">A Little Help, Please...</button>
+        <div class="content" style=" padding: 0 18px;
+        display: none;
+        overflow: hidden;
+        background-color: #f1f1f1;">
+        <ul>
+            <li>
+                With <code>self</code> as the only parameter.  The <code>_remove_data()</code> method will need to loop through the values of the ols_models dictionary.  At each model_train_step
+                of this loop, we will need to run the <code>remove_data()</code> function.  Once this loop has concluded, we will set the <code>self.run</code> variable to None.
+
+            </li>
+            <li>
+                With <code>self</code> and <code>filename: str = "output/model.joblib"</code> as the parameters.  The <code>save()</code> method should make a directory
+                at the parent of the filename passed through as a parameter.  You can utilize <code>pathlib</code> to accomplish this.
+                It will then need to run the <code>_remove_data()</code> method on itself.  And then utilizing <code>joblib.dump()</code>, we are able to persist the data into one file.
+            </li>
+            <li>
+                With <code>path</code> (path to a saved model) as the only parameter.  The <code>load()</code> method should utilize <code>joblib.load</code> to load a saved model. 
+            </li>
+        </ul>
+        </div>
+        <br>
+        <br>
+        <button type="button" class="collapsible" style="background-color: #eee;
+        color: #444;
+        cursor: pointer;
+        padding: 18px;
+        width: 100%;
+        border: none;
+        text-align: left;
+        outline: none;
+        font-size: 15px;">Okay... I give up</button>
+        <div class="content" style=" padding: 0 18px;
+        display: none;
+        overflow: hidden;
+        background-color: #f1f1f1;">
+
+        <br>
+        <p>
+            Insert the following code snippet at line 45 in the <code>model.py</code> script.
+        </p>
+         <h3><code>model.py</code></h3>
+         <br>
+            <pre>
+                <code>
+                    def _remove_data(self) -> None:
+                        for model in self.ols_models.values():
+                            model.remove_data()
+                        self.run = None
+
+                    def save(self, filename: str = "output/model.joblib") -> None:
+                        pathlib.Path(filename).parent.mkdir(parents=True, exist_ok=True)
+                        self._remove_data()
+                        joblib.dump(self, filename)
+
+                    @staticmethod
+                    def load(path) -> PromotionModel:
+                        return joblib.load(path)
+
+                    
+                </code>
+            </pre>
+        </div>
+        <br>
         <br>
         <li>
             After you have read through the new code, execute the pipeline in the same way that you did in exercises
@@ -117,4 +183,22 @@
             You have now completed AzureML Exercise 3.
         </li>
     </ol>
+    <p><br></p>
+    <p><br></p>
+    <script>
+        var coll = document.getElementsByClassName("collapsible");
+        var i;
+
+        for (i = 0; i < coll.length; i++) {
+        coll[i].addEventListener("click", function() {
+            this.classList.toggle("active");
+            var content = this.nextElementSibling;
+            if (content.style.display === "block") {
+            content.style.display = "none";
+            } else {
+            content.style.display = "block";
+            }
+        });
+}
+    </script>
 </body>
