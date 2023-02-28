@@ -74,7 +74,7 @@ except ComputeTargetException:
 # See https://docs.microsoft.com/en-us/azure/machine-learning/resource-curated-environments
 # for more info and a list of available curated environments
 step1_environment = Environment.get(
-    ws, name="AzureML-sklearn-0.24-ubuntu18.04-py37-cpu"
+    ws, name="AzureML-sklearn-0.24-ubuntu18.04-py37-cpu", version=28
 )
 
 # Define a run configuration with the environment and compute target
@@ -124,15 +124,10 @@ step2_run_config.target = ws.compute_targets[cpu_cluster_name]
 # define pipeline parameter for setting seed in model script
 seed_parameter = PipelineParameter(name="input_data", default_value=755)
 
-model_train_step = PythonScriptStep(
-    name="train-model",
-    source_directory="scripts/model/",
-    script_name="model.py",
-    arguments=["--input-dataset", output_dataset],
-    inputs=[output_dataset],
-    runconfig=step2_run_config,
-    allow_reuse=False,
-)
+##### YOUR CODE HERE #####
+
+##### YOUR CODE HERE #####
+
 
 # construct the pipeline
 pipeline_steps = [describe_data_step, model_train_step]
