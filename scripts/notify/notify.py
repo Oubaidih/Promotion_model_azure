@@ -46,4 +46,5 @@ if __name__ == "__main__":
 
     # Here you could provide the link or other metrics to a notification service
     # to notify that the pipeline has succeeded by reaching this step.
-    logger.info("Pipeline %s succeeded!  Here is the link to view more %s", args.model_name, link_to_run)
+    ##### YOUR CODE HERE #####
+    ##### YOUR CODE HERE #####
