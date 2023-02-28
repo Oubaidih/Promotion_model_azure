@@ -74,7 +74,7 @@ except ComputeTargetException:
 # See https://docs.microsoft.com/en-us/azure/machine-learning/resource-curated-environments
 # for more info and a list of available curated environments
 step1_environment = Environment.get(
-    ws, name="AzureML-sklearn-0.24-ubuntu18.04-py37-cpu"
+    ws, name="AzureML-sklearn-0.24-ubuntu18.04-py37-cpu", version=28
 )
 
 # Define a run configuration with the environment and compute target
