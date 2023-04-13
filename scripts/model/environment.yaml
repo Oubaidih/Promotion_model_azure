@@ -16,3 +16,4 @@ dependencies:
   - scipy==1.7.3
   - pip:
       - azureml-core==1.33.0.post1
+      - pulp==2.5.0
