@@ -3,18 +3,16 @@
         building
         your ML pipeline.</p>
     <p>
-    <h1 id="instructions">Instructions</h1>
+    </p><h1 id="instructions">Instructions</h1>
     <h2 id="azure-machine-learning-exercise-2">Azure Machine Learning - Exercise 2</h2>
-    </p>
+    <p></p>
     <ol>
         <li>
-            <p>Launch your <a href="https://lms.statistics.com/mod/lti/view.php?id=94542">CloudShare environment</a></p>
+            <p>Launch your <a href="https://learning.statistics.com/mod/lti/view.php?id=11588" target="_blank">CloudShare environment</a></p>
         </li>
         <br>
         <li>
-            Click the Windows Server 2019 Standard tab on the environment landing page.<br><img
-                src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/cloudshare-env-landing-page.png"
-                style="width:768px;border: 1px solid black;" alt="Cloudshare Environment Landing Page">
+            Click the Windows Server 2019 Standard tab on the environment landing page.<br><img src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/cloudshare-env-landing-page.png" style="width:768px;border: 1px solid black;" alt="Cloudshare Environment Landing Page">
         </li>
         <br>
         <li>
@@ -26,29 +24,90 @@
             Open a new VS Code terminal, "Terminal" &gt; "New Terminal". In the terminal, run
             <code>git checkout aml-2</code>.
         </li>
+<li>
+            After you checkout the aml-2 branch. In the terminal, run
+            <code>git pull</code>.
+        </li>
         <br>
         <li>
-            Read through <code>control_script.py</code>. Notice that there is a new pipeline step called
-            <code>model_train_step</code>. This step executes the <code>scripts/model/model.py</code> script,
+            In <code>control_script.py</code>, we want to create a new pipeline step called
+            <code>model_train_step</code>. This step will execute the <code>scripts/model/model.py</code> script,
             passing in two parameters, one of which is the output
-            data from the <code>describe-data</code> step. The other parameter is a seed used to control model
-            reproducibility.<br>Additionally, the <code>model_train_step</code> specifies using a custom environment
+            data from the <code>describe-data</code> step. The other parameter will be a seed used to control model
+            reproducibility.<br>Additionally, the <code>model_train_step</code> will need to be able to specify the need to use a custom environment
             that is built from a conda environment file located alonside <code>model.py</code> called
-            <code>environment.yaml</code>.
+            <code>environment.yaml</code>.  This new pipeline step should be created at line 127 of <code>control_script.py</code>.
         </li>
+        <br>
+        <br>
+        <button type="button" class="collapsible" style="background-color: #eee;
+        color: #444;
+        cursor: pointer;
+        padding: 18px;
+        width: 100%;
+        border: none;
+        text-align: left;
+        outline: none;
+        font-size: 15px;">A little help, please...</button>
+        <div class="content" style=" padding: 0 18px;
+        display: none;
+        overflow: hidden;
+        background-color: #f1f1f1;">
+            <p>Here we want to create a new variable named <code>model_train_step</code>, this will be a <code>PythonScriptStep</code> object. 
+            We will need to pass in a name for this step ("train-model"), a source directory ("scripts/model/"), a script name ("model.py"),
+            arguments for the step (["--input-dataset", output_dataset]), inputs ([output_dataset]), a run config (step2_run_config) and set the allow_reuse
+            boolean to False.  Once this <code>PythonScriptStep</code> is created, we can move on to the next step in this exercise.
+            </p>
+        </div>
+        <br>
+        <br>
+        <button type="button" class="collapsible" style="background-color: #eee;
+        color: #444;
+        cursor: pointer;
+        padding: 18px;
+        width: 100%;
+        border: none;
+        text-align: left;
+        outline: none;
+        font-size: 15px;">Okay... I give up</button>
+        <div class="content" style=" padding: 0 18px;
+        display: none;
+        overflow: hidden;
+        background-color: #f1f1f1;">
+        <br>
+        <p>
+            Insert the following code snippet at line 127 in the <code>control_script.py</code> file.
+        </p>
+         <h3><code>control_script.py</code></h3>
+         <br>
+            <pre>                <code>
+                    model_train_step = PythonScriptStep(
+                        name="train-model",
+                        source_directory="scripts/model/",
+                        script_name="model.py",
+                        arguments=["--input-dataset", output_dataset],
+                        inputs=[output_dataset],
+                        runconfig=step2_run_config,
+                        allow_reuse=False,
+                    )
+                </code>
+            </pre>
+        </div>
+        <br>
+        <br>
         <br>
         <li>
             In the VS Code file explorer tab, open <code>model.py</code> and <code>helpers.py</code> located in the
             <code>scripts/model</code> folder.
         </li>
         <br>
-        <li>
+        <br>
+         <li>
             <code>helpers.py</code> contains some custom functions
             for plotting and metric calculation. These functions are imported by
             <code>model.py</code>.<br><code>model.py</code> contains the modeling
             code. While the model itself isn't the main focus of this course, pay particular attention to usage of
-            the <code>run</code> variable. This variable is an instance of the AzureML SDK's <a
-                href="https://docs.microsoft.com/en-us/python/api/azureml-core/azureml.core.run(class)?view=azure-ml-py">Run
+            the <code>run</code> variable. This variable is an instance of the AzureML SDK's <a href="https://docs.microsoft.com/en-us/python/api/azureml-core/azureml.core.run(class)?view=azure-ml-py">Run
                 class</a>.
             A <em>run</em> represents a single trial of an experiment and is used to monitor the asynchronous
             execution of a trial, log metrics, and store the output of the trial. Here, we use the <code>run</code>
@@ -70,15 +129,11 @@
         <br>
         <li>
             Click the "Public Clouds" menu item in the left panel and log in to Azure using the credentials
-            provided.<br><img
-                src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/cloudshare-azure-credentials.png"
-                style="width:1024px;border: 1px solid black;" alt="Cloudshare Azure Credentials">
+            provided.<br><img src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/cloudshare-azure-credentials.png" style="width:1024px;border: 1px solid black;" alt="Cloudshare Azure Credentials">
         </li>
         <br>
         <li>
-            Navigate to the "Machine Learning" service using the Azure portal search bar.<br><img
-                src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/aml-search-machine-learning.png"
-                style="width:1024px;border: 1px solid black;" alt="Azure Portal Toolbar">
+            Navigate to the "Machine Learning" service using the Azure portal search bar.<br><img src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/aml-ml-2023.png" style="width:1024px;border: 1px solid black;" alt="Azure Portal Toolbar">
         </li>
         <br>
         <li>
@@ -103,4 +158,22 @@
             You have now completed AzureML Exercise 2.
         </li>
     </ol>
+   <p><br></p>
+    <p><br></p>
+    <script>
+        var coll = document.getElementsByClassName("collapsible");
+        var i;
+
+        for (i = 0; i < coll.length; i++) {
+        coll[i].addEventListener("click", function() {
+            this.classList.toggle("active");
+            var content = this.nextElementSibling;
+            if (content.style.display === "block") {
+            content.style.display = "none";
+            } else {
+            content.style.display = "block";
+            }
+        });
+}
+    </script>
 </body>

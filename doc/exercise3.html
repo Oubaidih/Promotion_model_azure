@@ -2,22 +2,20 @@
     <p>In this assignment, you will connect to a virtual learning lab with access to Azure resources and finish building
         your ML pipeline.</p>
     <p>
-    <h1 id="instructions">Instructions</h1>
+    </p><h1 id="instructions">Instructions</h1>
     <h2 id="azure-machine-learning-exercise-3">Azure Machine Learning - Exercise 3</h2>
-    </p>
+    <p></p>
     <ol>
         <li>
-            Launch your <a href="https://lms.statistics.com/mod/lti/view.php?id=94542">CloudShare environment</a>
+            Launch your <a href="https://learning.statistics.com/mod/lti/view.php?id=11588" target="_blank">CloudShare environment</a>
         </li>
         <br>
         <li>
-            Click the Windows Server 2019 Standard tab on the environment landing page.<br><img
-                src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/cloudshare-env-landing-page.png"
-                style="width:768px;border: 1px solid black;" alt="Cloudshare Environment Landing Page">
+            Click the Windows Server 2019 Standard tab on the environment landing page.<br><img src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/cloudshare-env-landing-page.png" style="width:768px;border: 1px solid black;" alt="Cloudshare Environment Landing Page">
         </li>
         <br>
         <li>
-            Open VS Code in your Windows VM. The editor should open directly to <code>control_script.py</code>. If it
+            Open VS Codevc in your Windows VM. The editor should open directly to <code>control_script.py</code>. If it
             does not, then select "File" &gt; "Open Folder" and choose the "aieu-aml" folder located in "Documents".
         </li>
         <br>
@@ -25,26 +23,95 @@
             Open a new VS Code terminal, "Terminal" &gt; "New Terminal". In the terminal, run
             <code>git checkout aml-3</code>.
         </li>
+<li>
+            After you checkout the aml-3 branch. In the terminal, run
+            <code>git pull</code>.
+        </li>
         <br>
         <li>In the VS Code file explorer tab, open <code>model.py</code> located in the <code>scripts/model</code>
             folder.</li>
         <br>
         <li>
-            Read through <code>model.py</code>. Note that there are new methods for the <code>PromotionModel</code>
-            class.
-            Specifically, the new methods include <code>save()</code>, <code>load()</code>, and
-            <code>_remove_data()</code> functions.<br>
-            The <code>_remove_data()</code> function strips out training data from the sub-models in preparation for
-            serialization
-            with the <code>save()</code> method. This reduces the size of the saved model object for better save/load
-            performance.<br>
-            The <code>save()</code> method serializes the <code>PromotionModel</code> object so that it can be uploaded
-            and registered
-            with the AzureML service. <br>By registering the model, it can later be used by inference
-            pipelines/endpoints.
-            The <code>load()</code>
-            method helps facilitate loading a saved model.
+            For this exercise, we will be looking to add 3 new methods to the PromotionModel class.  These 3 methods
+            will include <code>save()</code>, <code>load()</code> and <code>_remove_data()</code>. 
+            The _remove_data() function strips out training data from the sub-models in preparation for serialization with the save() method. This reduces the size of the saved model object for better save/load performance.
+The save() method serializes the PromotionModel object so that it can be uploaded and registered with the AzureML service.
+By registering the model, it can later be used by inference pipelines/endpoints. The load() method helps facilitate loading a saved model.
+
         </li>
+        <br>
+        <br>
+        <button type="button" class="collapsible" style="background-color: #eee;
+        color: #444;
+        cursor: pointer;
+        padding: 18px;
+        width: 100%;
+        border: none;
+        text-align: left;
+        outline: none;
+        font-size: 15px;">A little help, please...</button>
+        <div class="content" style=" padding: 0 18px;
+        display: none;
+        overflow: hidden;
+        background-color: #f1f1f1;">
+        <ul>
+            <li>
+                With <code>self</code> as the only parameter.  The <code>_remove_data()</code> method will need to loop through the values of the ols_models dictionary.  At each model_train_step
+                of this loop, we will need to run the <code>remove_data()</code> function.  Once this loop has concluded, we will set the <code>self.run</code> variable to None.
+
+            </li>
+            <li>
+                With <code>self</code> and <code>filename: str = "output/model.joblib"</code> as the parameters.  The <code>save()</code> method should make a directory
+                at the parent of the filename passed through as a parameter.  You can utilize <code>pathlib</code> to accomplish this.
+                It will then need to run the <code>_remove_data()</code> method on itself.  And then utilizing <code>joblib.dump()</code>, we are able to persist the data into one file.
+            </li>
+            <li>
+                With <code>path</code> (path to a saved model) as the only parameter.  The <code>load()</code> method should utilize <code>joblib.load</code> to load a saved model. 
+            </li>
+        </ul>
+        </div>
+        <br>
+        <br>
+        <button type="button" class="collapsible" style="background-color: #eee;
+        color: #444;
+        cursor: pointer;
+        padding: 18px;
+        width: 100%;
+        border: none;
+        text-align: left;
+        outline: none;
+        font-size: 15px;">Okay... I give up</button>
+        <div class="content" style=" padding: 0 18px;
+        display: none;
+        overflow: hidden;
+        background-color: #f1f1f1;">
+
+        <br>
+        <p>
+            Insert the following code snippet at line 45 in the <code>model.py</code> script.
+        </p>
+         <h3><code>model.py</code></h3>
+         <br>
+            <pre>                <code>
+                    def _remove_data(self) -&gt; None:
+                        for model in self.ols_models.values():
+                            model.remove_data()
+                        self.run = None
+
+                    def save(self, filename: str = "output/model.joblib") -&gt; None:
+                        pathlib.Path(filename).parent.mkdir(parents=True, exist_ok=True)
+                        self._remove_data()
+                        joblib.dump(self, filename)
+
+                    @staticmethod
+                    def load(path) -&gt; PromotionModel:
+                        return joblib.load(path)
+
+                    
+                </code>
+            </pre>
+        </div>
+        <br>
         <br>
         <li>
             After you have read through the new code, execute the pipeline in the same way that you did in exercises
@@ -58,15 +125,11 @@
         <br>
         <li>
             Click the "Public Clouds" menu item in the left panel and log in to Azure using the credentials
-            provided.<br><img
-                src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/cloudshare-azure-credentials.png"
-                style="width:1024px;border: 1px solid black;" alt="Cloudshare Azure Credentials">
+            provided.<br><img src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/cloudshare-azure-credentials.png" style="width:1024px;border: 1px solid black;" alt="Cloudshare Azure Credentials">
         </li>
         <br>
         <li>
-            Navigate to the "Machine Learning" service using the Azure portal search bar.<br><img
-                src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/aml-search-machine-learning.png"
-                style="width:1024px;border: 1px solid black;" alt="Azure Portal Toolbar">
+            Navigate to the "Machine Learning" service using the Azure portal search bar.<br><img src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/aml-ml-2023.png" style="width:1024px;border: 1px solid black;" alt="Azure Portal Toolbar">
         </li>
         <br>
         <li>
@@ -94,21 +157,16 @@
             Here, we have completed some of the basic fields, but models can be annotated quite extensively with
             additional properties.<br>
             Of particular note, we have registered the training dataset and linked it to the registered model.
-            In this way, we can identify the dataset and version that a model was created from.<br><img
-                src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/azure-registered-models-menu.png"
-                style="width:1024px;border: 1px solid black;" alt="Registered Models Menu"></img>
+            In this way, we can identify the dataset and version that a model was created from.<br><img src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/azure-registered-models-menu.png" style="width:1024px;border: 1px solid black;" alt="Registered Models Menu">
         </li>
         <br>
         <li>For more information about registering models and advanced usage, read through the linked materials below:
             <ul>
-                <li><a
-                        href="https://docs.microsoft.com/en-us/python/api/azureml-core/azureml.core.run.run?view=azure-ml-py#register-model-model-name--model-path-none--tags-none--properties-none--model-framework-none--model-framework-version-none--description-none--datasets-none--sample-input-dataset-none--sample-output-dataset-none--resource-configuration-none----kwargs-">Register
+                <li><a href="https://docs.microsoft.com/en-us/python/api/azureml-core/azureml.core.run.run?view=azure-ml-py#register-model-model-name--model-path-none--tags-none--properties-none--model-framework-none--model-framework-version-none--description-none--datasets-none--sample-input-dataset-none--sample-output-dataset-none--resource-configuration-none----kwargs-">Register
                         a model using the Run context</a></li>
-                <li><a
-                        href="https://docs.microsoft.com/en-us/python/api/azureml-core/azureml.core.model.model?view=azure-ml-py">The
+                <li><a href="https://docs.microsoft.com/en-us/python/api/azureml-core/azureml.core.model.model?view=azure-ml-py">The
                         AzureML Model class</a></li>
-                <li><a
-                        href="https://github.com/Azure/MachineLearningNotebooks/blob/master/how-to-use-azureml/deployment/deploy-to-cloud/model-register-and-deploy.ipynb">Register
+                <li><a href="https://github.com/Azure/MachineLearningNotebooks/blob/master/how-to-use-azureml/deployment/deploy-to-cloud/model-register-and-deploy.ipynb">Register
                         model and deploy as webservice in ACI</a></li>
             </ul>
         </li>
@@ -117,4 +175,22 @@
             You have now completed AzureML Exercise 3.
         </li>
     </ol>
+    <p><br></p>
+    <p><br></p>
+    <script>
+        var coll = document.getElementsByClassName("collapsible");
+        var i;
+
+        for (i = 0; i < coll.length; i++) {
+        coll[i].addEventListener("click", function() {
+            this.classList.toggle("active");
+            var content = this.nextElementSibling;
+            if (content.style.display === "block") {
+            content.style.display = "none";
+            } else {
+            content.style.display = "block";
+            }
+        });
+}
+    </script>
 </body>
