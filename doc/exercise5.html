@@ -2,18 +2,16 @@
     <p>In this assignment, you will connect to a virtual learning lab with access to Azure resources and finish building
         your ML pipeline.</p>
     <p>
-    <h1 id="instructions">Instructions</h1>
+    </p><h1 id="instructions">Instructions</h1>
     <h2 id="azure-machine-learning-exercise-5">Azure Machine Learning - Exercise 5</h2>
-    </p>
+    <p></p>
     <ol>
         <li>
-            Launch your <a href="https://lms.statistics.com/mod/lti/view.php?id=94542">CloudShare environment</a>
+            Launch your <a href="https://learning.statistics.com/mod/lti/view.php?id=11588" target="_blank">CloudShare environment</a>
         </li>
         <br>
         <li>
-            Click the Windows Server 2019 Standard tab on the environment landing page.<br><img
-                src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/cloudshare-env-landing-page.png"
-                style="width:768px;border: 1px solid black;" alt="Cloudshare Environment Landing Page">
+            Click the Windows Server 2019 Standard tab on the environment landing page.<br><img src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/cloudshare-env-landing-page.png" style="width:768px;border: 1px solid black;" alt="Cloudshare Environment Landing Page">
         </li>
         <br>
         <li>
@@ -24,6 +22,10 @@
         <li>
             Open a new VS Code terminal, "Terminal" &gt; "New Terminal". In the terminal, run
             <code>git checkout aml-5</code>.
+        </li>
+<li>
+            After you checkout the aml-5 branch. In the terminal, run
+            <code>git pull</code>.
         </li>
         <br>
         <li>In the VS Code file explorer tab, open <code>notify.py</code> located in the <code>scripts/notify</code>
@@ -53,7 +55,7 @@
         border: none;
         text-align: left;
         outline: none;
-        font-size: 15px;">A Little Help, Please...</button>
+        font-size: 15px;">A little help, please...</button>
         <div class="content" style=" padding: 0 18px;
         display: none;
         overflow: hidden;
@@ -84,8 +86,7 @@
         </p>
          <h3><code>notify.py</code></h3>
          <br>
-            <pre>
-                <code>
+            <pre>                <code>
                     logger.info("Pipeline %s succeeded!  Here is the link to view more %s", args.model_name, link_to_run)
                 </code>
             </pre>
@@ -104,15 +105,11 @@
         <br>
         <li>
             Click the "Public Clouds" menu item in the left panel and log in to Azure using the credentials
-            provided.<br><img
-                src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/cloudshare-azure-credentials.png"
-                style="width:1024px;border: 1px solid black;" alt="Cloudshare Azure Credentials">
+            provided.<br><img src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/cloudshare-azure-credentials.png" style="width:1024px;border: 1px solid black;" alt="Cloudshare Azure Credentials">
         </li>
         <br>
         <li>
-            Navigate to the "Machine Learning" service using the Azure portal search bar.<br><img
-                src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/aml-search-machine-learning.png"
-                style="width:1024px;border: 1px solid black;" alt="Azure Portal Toolbar">
+            Navigate to the "Machine Learning" service using the Azure portal search bar.<br><img src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/aml-ml-2023.png" style="width:1024px;border: 1px solid black;" alt="Azure Portal Toolbar">
         </li>
         <br>
         <li>

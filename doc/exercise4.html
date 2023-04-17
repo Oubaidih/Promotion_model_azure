@@ -2,18 +2,16 @@
     <p>In this assignment, you will connect to a virtual learning lab with access to Azure resources and finish building
         your ML pipeline.</p>
     <p>
-    <h1 id="instructions">Instructions</h1>
+    </p><h1 id="instructions">Instructions</h1>
     <h2 id="azure-machine-learning-exercise-4">Azure Machine Learning - Exercise 4</h2>
-    </p>
+    <p></p>
     <ol>
         <li>
-            Launch your <a href="https://lms.statistics.com/mod/lti/view.php?id=94542">CloudShare environment</a>
+            Launch your <a href="https://learning.statistics.com/mod/lti/view.php?id=11588" target="_blank">CloudShare environment</a>
         </li>
         <br>
         <li>
-            Click the Windows Server 2019 Standard tab on the environment landing page.<br><img
-                src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/cloudshare-env-landing-page.png"
-                style="width:768px;border: 1px solid black;" alt="Cloudshare Environment Landing Page">
+            Click the Windows Server 2019 Standard tab on the environment landing page.<br><img src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/cloudshare-env-landing-page.png" style="width:768px;border: 1px solid black;" alt="Cloudshare Environment Landing Page">
         </li>
         <br>
         <li>
@@ -25,14 +23,157 @@
             Open a new VS Code terminal, "Terminal" &gt; "New Terminal". In the terminal, run
             <code>git checkout aml-4</code>.
         </li>
+<li>
+            After you checkout the aml-4 branch. In the terminal, run
+            <code>git pull</code>.
+        </li>
         <br>
         <li>In the VS Code file explorer tab, open <code>control_script.py</code></li>
         <br>
-        <li>Examine the new code added in lines 186-216. This new code publishes the completed pipeline so that it may
-            be triggered via the SDK, RESTful web API, schedules, and/or events. Finally, it defines a shedule for the
+        <li>Our goal is to write new code that publishes the completed pipeline so that it may
+            be triggered via the SDK, RESTful web API, schedules, and/or events. Once it is published, it defines a shedule for the
             published pipeline that reacts to events in the datastore. That is, when new files are added or existing
             files are changed, the pipeline will execute with the path to the changed data passed into the pipeline via
-            a pipeline parameter.</li>
+            a pipeline parameter.  Start writing this funcitonality at line 186 of <code>control_script.py</code></li>
+            <br>
+            <br>
+            <button type="button" class="collapsible" style="background-color: #eee;
+            color: #444;
+            cursor: pointer;
+            padding: 18px;
+            width: 100%;
+            border: none;
+            text-align: left;
+            outline: none;
+            font-size: 15px;">A little help, please...</button>
+            <div class="content" style=" padding: 0 18px;
+            display: none;
+            overflow: hidden;
+            background-color: #f1f1f1;">
+            <ul>
+                <li>
+                   Start by defining variables for the name of the pipeline as "aieu-training-pipeline", the pipeline version "1.0" and setting a variable named
+                   <code>published_pipeline = None</code>.
+                </li>
+                <li>
+                   Next we need to check for an existing published pipeline so that we do not duplicate it.  We can accomplish this by
+                   looping through <code>PublishedPipeline.list(ws)</code> (<code>ws</code> representing the workspace we define for the pipeline in line 178) and cross checking each name and version against the name and version
+                   of the new pipeline we defined above.  If a match is found, we should set the variable <code>published_pipeline</code> that was previous equal to <code>None
+                   </code> to the matching pipeline from PublishedPipeline.
+                </li>
+                <li>
+                   We then write functionality that checks if <code>published_pipeline</code> is still <code>None</code>.  If it is, we need
+                   publish a new pipeline with the name equal to <code>pipeline_name</code>, <code>description = "Published AIEU Model Training Pipeline"</code>
+                    and the <code>version = "1.0"</code>
+                </li>
+                <li>
+                    Lastly, we need to check for an existing schedule to ensure we do not duplicate it.  We can accomplish this by creating
+                    a variable named <code>schedules</code> and defining it by grabbing the available schedules for the pipeline we created. You can use
+                    the <code>get_schedules_for_pipeline_id</code> method to retrieve the corresponding data.  We can then write an if statements
+                    that checks if <code>schedules</code> is empty.  If it is, we can create a new <code>Schedule</code> named <code>reactive_schedule</code>. To do this,
+                    you will need to pass in the workspace, a name ("ReactiveToDataSchedule"), a description ("Trigger pipeline based on input file change."), the 
+                    pipeline id of the newly published pipeline, the datastore we aim to use (training_datastore), an experiment name ("training-pipeline") and a data path parameter name ("input_data").
+                </li>
+                <p>
+                    You can use this skeleton as a reference.
+                </p>
+                <pre>                <code>
+                    #####################################
+                    # Publish and schedule the pipeline #
+                    #####################################
+                    pipeline_name = 
+                    pipeline_version = 
+                    published_pipeline = 
+
+                    # Check for an existing published pipeline so that we don't duplicate it.
+                    for pp in PublishedPipeline.list(ws):
+                        #if matching:
+                            #set published_pipeline to the matching pp
+
+                    if published_pipeline is None:
+                        published_pipeline = pipeline.publish(
+                            name=,
+                            description=,
+                            version=,
+                        )
+
+                    # Check for an existing schedule so we don't duplicate it.
+                    schedules = 
+                    if not schedules:
+                        reactive_schedule = Schedule.create(
+                            ws,
+                            name=,
+                            description=,
+                            pipeline_id=,
+                            datastore=,
+                            experiment_name=,
+                            data_path_parameter_name=,
+    )
+                </code>
+                </pre>
+            </ul>
+            </div>
+            <br>
+            <br>
+            <button type="button" class="collapsible" style="background-color: #eee;
+            color: #444;
+            cursor: pointer;
+            padding: 18px;
+            width: 100%;
+            border: none;
+            text-align: left;
+            outline: none;
+            font-size: 15px;">Okay... I give up</button>
+            <div class="content" style=" padding: 0 18px;
+            display: none;
+            overflow: hidden;
+            background-color: #f1f1f1;">
+    
+            <br>
+            <p>
+                Insert the following code snippet at line 186 in the <code>control_script.py</code> script.
+            </p>
+             <h3><code>control_script.py</code></h3>
+             <br>
+                <pre>                    <code>
+                        
+                    #####################################
+                    # Publish and schedule the pipeline #
+                    #####################################
+                    pipeline_name = "aieu-training-pipeline"
+                    pipeline_version = "1.0"
+                    published_pipeline = None
+
+                    # Check for an existing published pipeline so that we don't duplicate it.
+                    for pp in PublishedPipeline.list(ws):
+                        if pp.name == pipeline_name and pp.version == pipeline_version:
+                            published_pipeline = pp
+
+                    if published_pipeline is None:
+                        published_pipeline = pipeline.publish(
+                            name=pipeline_name,
+                            description="Published AIEU Model Training Pipeline",
+                            version="1.0",
+                        )
+
+                    # Check for an existing schedule so we don't duplicate it.
+                    schedules = Schedule.get_schedules_for_pipeline_id(ws, published_pipeline.id)
+                    if not schedules:
+                        reactive_schedule = Schedule.create(
+                            ws,
+                            name="ReactiveToDataSchedule",
+                            description="Trigger pipeline based on input file change.",
+                            pipeline_id=published_pipeline.id,
+                            datastore=training_datastore,
+                            experiment_name="training-pipeline",
+                            data_path_parameter_name="input_data",
+    )
+                        
+                    </code>
+                </pre>
+            </div>
+            <br>
+            <br>
         <li>
             After you have read through the new code, execute the pipeline in the same way that you did in exercises
             1 and 2:
@@ -45,15 +186,11 @@
         <br>
         <li>
             Click the "Public Clouds" menu item in the left panel and log in to Azure using the credentials
-            provided.<br><img
-                src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/cloudshare-azure-credentials.png"
-                style="width:1024px;border: 1px solid black;" alt="Cloudshare Azure Credentials">
+            provided.<br><img src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/cloudshare-azure-credentials.png" style="width:1024px;border: 1px solid black;" alt="Cloudshare Azure Credentials">
         </li>
         <br>
         <li>
-            Navigate to the "Machine Learning" service using the Azure portal search bar.<br><img
-                src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/aml-search-machine-learning.png"
-                style="width:1024px;border: 1px solid black;" alt="Azure Portal Toolbar">
+            Navigate to the "Machine Learning" service using the Azure portal search bar.<br><img src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/aml-ml-2023.png" style="width:1024px;border: 1px solid black;" alt="Azure Portal Toolbar">
         </li>
         <br>
         <li>
@@ -74,9 +211,7 @@
                 <li>Change the "Path" parameter to "ads_data_20170201.csv".</li>
                 <li>Finally, click the "Submit" button to trigger the pipeline.</li>
             </ul>
-            <br><img src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/aml-ui-trigger-pipeline.gif"
-                style="width:1024px;border: 1px solid black;"
-                alt="Trigger published pipeline in Azure Machine Learning Studio">
+            <br><img src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/aml-ui-trigger-pipeline.gif" style="width:1024px;border: 1px solid black;" alt="Trigger published pipeline in Azure Machine Learning Studio">
         </li>
         <br>
         <li>Next, you will trigger the pipeline by uploading a new data file to the datastore.
@@ -91,8 +226,7 @@
                     upload the "data/ads_data_20170501.csv" file.</li>
             </ul>
             <br>
-            <img src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/aml-datastore-trigger-pipeline.gif"
-                style="width:1024px;border: 1px solid black;" alt="Trigger published pipeline with Datastore event">
+            <img src="https://statistics-dot-com-public.s3.amazonaws.com/aieu/aml/aml-datastore-trigger-pipeline.gif" style="width:1024px;border: 1px solid black;" alt="Trigger published pipeline with Datastore event">
         </li>
         <br>
         <li>Return to your Azure Machine Learning Studio. Within a few minutes, the uploaded file should trigger the
@@ -110,4 +244,22 @@
             You have now completed AzureML Exercise 4.
         </li>
     </ol>
+    <p><br></p>
+    <p><br></p>
+    <script>
+        var coll = document.getElementsByClassName("collapsible");
+        var i;
+
+        for (i = 0; i < coll.length; i++) {
+        coll[i].addEventListener("click", function() {
+            this.classList.toggle("active");
+            var content = this.nextElementSibling;
+            if (content.style.display === "block") {
+            content.style.display = "none";
+            } else {
+            content.style.display = "block";
+            }
+        });
+}
+    </script>
 </body>
