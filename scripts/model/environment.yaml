@@ -1,7 +1,6 @@
 name: train-model
 channels:
   - conda-forge
-  - defaults
 dependencies:
   - joblib=1.0.1
   - matplotlib=3.4.2
@@ -15,5 +14,5 @@ dependencies:
   - wheel=0.37.0
   - scipy==1.7.3
   - pip:
-      - azureml-core==1.33.0.post1
+      - azureml-core==1.59.0
       - pulp==2.5.0
