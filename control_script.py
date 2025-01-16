@@ -15,6 +15,7 @@ from azureml.pipeline.core import (
 )
 from azureml.pipeline.steps import PythonScriptStep
 from azureml.pipeline.core.schedule import Schedule
+import os
 
 
 #############################
@@ -77,12 +78,24 @@ except ComputeTargetException:
 
 # --- Step 1: describe-data step ---
 
-# Use a curated environment for the describe-data script to run on a compute cluster
-# See https://docs.microsoft.com/en-us/azure/machine-learning/resource-curated-environments
-# for more info and a list of available curated environments
-step1_environment = Environment.get(
-    ws, name="AzureML-sklearn-0.24-ubuntu18.04-py37-cpu", version=28
-)
+# Create a new environment from a curated environment docker image for the describe-data script to run on a compute cluster
+# See https://docs.microsoft.com/en-us/azure/machine-learning/resource-curated-environments# for more info and a list of available curated environments
+# Define the environment name
+
+step1_env_name = "aieu-describe-data-env"
+
+# If the environment doesn't exist, create and register it
+if step1_env_name not in Environment.list(workspace=ws):    
+    print(f"Environment '{step1_env_name}' not found. Creating and registering a new one.")    
+    step1_environment = Environment.from_docker_image(  
+        name=step1_env_name,        
+        image="mcr.microsoft.com/azureml/curated/sklearn-1.5"    
+    )    
+    step1_environment.register(workspace=ws)    
+    print(f"Environment '{step1_env_name}' registered successfully.")
+
+# Get environment
+step1_environment = Environment.get(ws, name=step1_env_name)
 
 # Define a run configuration with the environment and compute target
 step1_run_config = RunConfiguration()
@@ -114,13 +127,22 @@ describe_data_step = PythonScriptStep(
 
 # --- Step 2: model training step ---
 # Use a custom environment for the train-model script to run on a compute cluster
-try:
-    step2_environment = Environment.get(ws, name="train-model")
-except Exception:
-    step2_environment = Environment.from_conda_specification(
-        name="train-model", file_path="scripts/model/environment.yaml"
-    )
-    step2_environment.register(ws)
+
+step2_env_name = "aieu-train-model-env"
+
+# If the environment doesn't exist, create and register it
+if step2_env_name not in Environment.list(workspace=ws):    
+    print(f"Environment '{step2_env_name}' not found. Creating and registering a new one.")    
+    step2_environment = Environment.from_docker_image(  
+        name=step2_env_name,        
+        image="mcr.microsoft.com/azureml/curated/sklearn-1.5",
+        conda_specification=os.path.join("scripts", "model", "environment.yaml")
+    )    
+    step2_environment.register(workspace=ws)    
+    print(f"Environment '{step2_env_name}' registered successfully.")
+
+# Get environment
+step2_environment = Environment.get(ws, name=step2_env_name)
 
 # Define a run configuration with the environment and compute target
 step2_run_config = RunConfiguration()
@@ -143,13 +165,22 @@ model_train_step = PythonScriptStep(
 
 # --- Step 3: Register the trained model ---
 # Use a custom environment for the train-model script to run on a compute cluster
-try:
-    step3_environment = Environment.get(ws, name="register-model")
-except Exception:
-    step3_environment = Environment.from_conda_specification(
-        name="register-model", file_path="scripts/register_model/environment.yaml"
-    )
-    step3_environment.register(ws)
+
+step3_env_name = "aieu-register-model-env"
+
+# If the environment doesn't exist, create and register it
+if step3_env_name not in Environment.list(workspace=ws):    
+    print(f"Environment '{step3_env_name}' not found. Creating and registering a new one.")    
+    step3_environment = Environment.from_docker_image(  
+        name=step3_env_name,        
+        image="mcr.microsoft.com/azureml/curated/sklearn-1.5",
+        conda_specification=os.path.join("scripts", "register_model", "environment.yaml") 
+    )    
+    step3_environment.register(workspace=ws)    
+    print(f"Environment '{step3_env_name}' registered successfully.")
+
+# Get environment
+step3_environment = Environment.get(ws, name=step3_env_name)
 
 step3_run_config = RunConfiguration()
 step3_run_config.docker.use_docker = True
@@ -175,13 +206,21 @@ register_model_step.run_after(model_train_step)
 
 # --- Step 4: Notify that the pipeline is complete ---
 
-try:
-    step4_environment = Environment.get(ws, name="notify")
-except Exception:
-    step4_environment = Environment.from_conda_specification(
-        name="notify", file_path="scripts/notify/environment.yaml"
-    )
-    step4_environment.register(ws)
+step4_env_name = "aieu-notify-env"
+
+# If the environment doesn't exist, create and register it
+if step4_env_name not in Environment.list(workspace=ws):    
+    print(f"Environment '{step4_env_name}' not found. Creating and registering a new one.")    
+    step4_environment = Environment.from_docker_image(  
+        name=step4_env_name,        
+        image="mcr.microsoft.com/azureml/curated/sklearn-1.5",
+        conda_specification=os.path.join("scripts", "notify", "environment.yaml") 
+    )    
+    step4_environment.register(workspace=ws)    
+    print(f"Environment '{step4_env_name}' registered successfully.")
+
+# Get environment
+step4_environment = Environment.get(ws, name=step4_env_name)
 
 step4_run_config = RunConfiguration()
 step4_run_config.docker.use_docker = True
