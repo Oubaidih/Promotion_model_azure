@@ -22,6 +22,13 @@ if __name__ == "__main__":
     # Hint: Wrap your pandas functions in print() statements so that the output
     # will be captured in AML logs
 
+    # The head() function will provide a slice of the dataframe    
+    print(df.head())                            
+    
+    # The describe() function will provide a summary statistics of     
+    # the columns in the dataframe    
+    print(df.describe())
+
     ##### YOUR CODE HERE #####
 
     df.to_csv(args.output_dataset, index=False)
