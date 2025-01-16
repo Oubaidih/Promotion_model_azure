@@ -129,7 +129,7 @@ if step2_env_name not in Environment.list(workspace=ws):
     step2_environment = Environment.from_docker_image(  
         name=step2_env_name,        
         image="mcr.microsoft.com/azureml/curated/sklearn-1.5",
-        conda_specification=os.file.path("scripts", "model", "environment.yaml")
+        conda_specification=os.path.join("scripts", "model", "environment.yaml")
     )    
     step2_environment.register(workspace=ws)    
     print(f"Environment '{step2_env_name}' registered successfully.")
