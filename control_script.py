@@ -84,8 +84,9 @@ if step1_env_name not in Environment.list(workspace=ws):
         image="mcr.microsoft.com/azureml/curated/sklearn-1.5"    
     )    
     step1_environment.register(workspace=ws)    
-    step1_environment = Environment.get(ws, name=step1_env_name)    
     print(f"Environment '{step1_env_name}' registered successfully.")
+
+# Get Environment
 step1_environment = Environment.get(ws, name=step1_env_name)
 
 # Define a run configuration with the environment and compute target
