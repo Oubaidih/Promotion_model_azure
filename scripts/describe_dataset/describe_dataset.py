@@ -1,7 +1,5 @@
 import argparse
-
 import pandas as pd
-
 
 def parse_args():
     parser = argparse.ArgumentParser()
@@ -10,18 +8,18 @@ def parse_args():
 
     return parser.parse_args()
 
-
 if __name__ == "__main__":
 
     args = parse_args()
 
     # get data from run context
     df = pd.read_csv(args.input_path)
+    print(f"the shape of data read is ({df.shape[0]} row, {df.shape[1]} columns)")
+    print("Data overview : ")
+    print(df.head())
 
-    ##### YOUR CODE HERE #####
-    # Hint: Wrap your pandas functions in print() statements so that the output
-    # will be captured in AML logs
+    print("Summary Statistics: ")
+    print(df.describe())
 
-    ##### YOUR CODE HERE #####
-
+    print(f"Data saved in : {args.output_dataset}")
     df.to_csv(args.output_dataset, index=False)
