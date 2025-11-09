@@ -120,17 +120,15 @@ describe_data_step = PythonScriptStep(
 
 # --- Step 2: model training step ---
 # Use a custom environment for the train-model script to run on a compute cluster
-
-step2_env_name = "aieu-train-model-env"
+step2_env_name = "aieu-train-model-env-v1"
 
 # If the environment doesn't exist, create and register it
 if step2_env_name not in Environment.list(workspace=ws):    
     print(f"Environment '{step2_env_name}' not found. Creating and registering a new one.")    
-    step2_environment = Environment.from_docker_image(  
-        name=step2_env_name,        
-        image="mcr.microsoft.com/azureml/curated/sklearn-1.5",
-        conda_specification=os.path.join("scripts", "model", "environment.yaml")
-    )    
+    step2_environment = Environment.from_conda_specification(
+    name=step2_env_name,
+    file_path=os.path.join("scripts", "model", "environment.yaml")
+)
     step2_environment.register(workspace=ws)    
     print(f"Environment '{step2_env_name}' registered successfully.")
 
@@ -139,19 +137,35 @@ step2_environment = Environment.get(ws, name=step2_env_name)
 
 # Define a run configuration with the environment and compute target
 step2_run_config = RunConfiguration()
-step2_run_config.docker.use_docker = True
+step2_run_config.docker.use_docker = False
 step2_run_config.environment = step2_environment
 step2_run_config.target = ws.compute_targets[cpu_cluster_name]
 
 # define pipeline parameter for setting seed in model script
-seed_parameter = PipelineParameter(name="input_data", default_value=755)
+seed_parameter = PipelineParameter(name="seed", default_value=755)
 
-##### YOUR CODE HERE #####
+##### my code added #####
 
-##### YOUR CODE HERE #####
+# Create model training step
+model_train_step = PythonScriptStep(
+    name="train-model",
+    script_name="model.py",
+    source_directory="scripts/model",
+    inputs=[output_dataset],
+    arguments=[
+        "--input-data", output_dataset,
+        "--seed", seed_parameter
+    ],
+    runconfig=step2_run_config,
+    allow_reuse=False
+)
+
+
+##### end of code added #####
 
 
 # construct the pipeline
+
 pipeline_steps = [describe_data_step, model_train_step]
 pipeline = Pipeline(workspace=ws, steps=pipeline_steps)
 
