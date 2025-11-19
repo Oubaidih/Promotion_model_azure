@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-
 # Imports
 from azureml.core import Environment, Experiment, RunConfiguration, Workspace
 from azureml.core.authentication import InteractiveLoginAuthentication
@@ -9,12 +8,10 @@ from azureml.core.datastore import Datastore
 from azureml.data.datapath import DataPath, DataPathComputeBinding
 from azureml.pipeline.core import Pipeline, PipelineData, PipelineParameter
 from azureml.pipeline.steps import PythonScriptStep
+
 import os
 
-#############################
-# Prepare the AML workspace #
-#############################
-
+############################## Prepare the AML workspace ###############################
 # The tenant ID can be viewed in the Azure portal.
 # Click the "Directories + subscriptions" button in the top bar. It looks like a book with a funnel.
 # Copy-paste your directory ID into the tenant_id argument below.
@@ -25,14 +22,11 @@ interactive_auth = InteractiveLoginAuthentication(
 # Download the workspace config.json from the AML portal and save it beside this script.
 ws = Workspace.from_config(path="config.json", auth=interactive_auth)
 
-##########################
-# Register training data #
-##########################
+########################### Register training data ###########################
 default_datastore = ws.get_default_datastore()
 keyvault = ws.get_default_keyvault()
 
-
-# # Register the blob container as a Datastore
+# Register the blob container as a Datastore
 training_datastore = Datastore.register_azure_blob_container(
     workspace=ws,
     datastore_name="ads_data",
@@ -41,11 +35,7 @@ training_datastore = Datastore.register_azure_blob_container(
     account_key=keyvault.get_secret("storage-key"),
 )
 
-
-############################
-# Create a compute cluster #
-############################
-
+############################# Create a compute cluster ##############################
 # Choose a name for your CPU cluster
 cpu_cluster_name = "cpu-cluster"
 
@@ -64,27 +54,20 @@ except ComputeTargetException:
     cpu_cluster = ComputeTarget.create(ws, cpu_cluster_name, compute_config)
     cpu_cluster.wait_for_completion(show_output=True)
 
-
-#################
-# Add job steps #
-#################
-
+################## Add job steps ###################
 # --- Step 1: describe-data step ---
-
 # Create a new environment from a curated environment docker image for the describe-data script to run on a compute cluster
-# See https://docs.microsoft.com/en-us/azure/machine-learning/resource-curated-environments# for more info and a list of available curated environments
-# Define the environment name
-
+# See Azure docs for a list of curated environments.
 step1_env_name = "aieu-describe-data-env"
 
 # If the environment doesn't exist, create and register it
-if step1_env_name not in Environment.list(workspace=ws):    
-    print(f"Environment '{step1_env_name}' not found. Creating and registering a new one.")    
-    step1_environment = Environment.from_docker_image(  
-        name=step1_env_name,        
-        image="mcr.microsoft.com/azureml/curated/sklearn-1.5"    
-    )    
-    step1_environment.register(workspace=ws)    
+if step1_env_name not in Environment.list(workspace=ws):
+    print(f"Environment '{step1_env_name}' not found. Creating and registering a new one.")
+    step1_environment = Environment.from_docker_image(
+        name=step1_env_name,
+        image="mcr.microsoft.com/azureml/curated/sklearn-1.5",
+    )
+    step1_environment.register(workspace=ws)
     print(f"Environment '{step1_env_name}' registered successfully.")
 
 # Get environment
@@ -97,14 +80,14 @@ step1_run_config.environment = step1_environment
 step1_run_config.target = ws.compute_targets[cpu_cluster_name]
 
 output_dataset = PipelineData("output_dataset")
+
 input_datapath = DataPath(
     datastore=training_datastore,
     path_on_datastore="ads_data_20161101.csv",
     name="ads_data",
 )
-input_path_parameter = PipelineParameter(
-    name="input_data", default_value=input_datapath
-)
+
+input_path_parameter = PipelineParameter(name="input_data", default_value=input_datapath)
 input_path = (input_path_parameter, DataPathComputeBinding(mode="mount"))
 
 describe_data_step = PythonScriptStep(
@@ -120,18 +103,17 @@ describe_data_step = PythonScriptStep(
 
 # --- Step 2: model training step ---
 # Use a custom environment for the train-model script to run on a compute cluster
-
-step2_env_name = "aieu-train-model-env"
+step2_env_name = "aieu-train-model-env-v2.3"
 
 # If the environment doesn't exist, create and register it
-if step2_env_name not in Environment.list(workspace=ws):    
-    print(f"Environment '{step2_env_name}' not found. Creating and registering a new one.")    
-    step2_environment = Environment.from_docker_image(  
-        name=step2_env_name,        
-        image="mcr.microsoft.com/azureml/curated/sklearn-1.5",
-        conda_specification=os.path.join("scripts", "model", "environment.yaml")
-    )    
-    step2_environment.register(workspace=ws)    
+if step2_env_name not in Environment.list(workspace=ws):
+    print(f"Environment '{step2_env_name}' not found. Creating and registering a new one.")
+    # If you have an environment.yaml next to scripts/model, point to it
+    step2_environment = Environment.from_conda_specification(
+    name=step2_env_name,
+    file_path="scripts/model/environment.yaml"
+    )
+    step2_environment.register(workspace=ws)
     print(f"Environment '{step2_env_name}' registered successfully.")
 
 # Get environment
@@ -139,37 +121,36 @@ step2_environment = Environment.get(ws, name=step2_env_name)
 
 # Define a run configuration with the environment and compute target
 step2_run_config = RunConfiguration()
-step2_run_config.docker.use_docker = True
+step2_run_config.docker.use_docker = False
 step2_run_config.environment = step2_environment
 step2_run_config.target = ws.compute_targets[cpu_cluster_name]
 
 # define pipeline parameter for setting seed in model script
-seed_parameter = PipelineParameter(name="input_data", default_value=755)
+seed_parameter = PipelineParameter(name="seed", default_value=755)
 
+# Create the model training step
 model_train_step = PythonScriptStep(
     name="train-model",
-    source_directory="scripts/model/",
+    source_directory="scripts/model",
     script_name="model.py",
-    arguments=["--input-dataset", output_dataset],
+    # pass the output dataset produced by describe-data and the seed parameter
+    arguments=["--input-dataset", output_dataset, "--seed", seed_parameter],
     inputs=[output_dataset],
     runconfig=step2_run_config,
     allow_reuse=False,
 )
 
 # --- Step 3: Register the trained model ---
-# Use a custom environment for the train-model script to run on a compute cluster
+step3_env_name = "aieu-register-model-env-2.2"
 
-step3_env_name = "aieu-register-model-env"
-
-# If the environment doesn't exist, create and register it
-if step3_env_name not in Environment.list(workspace=ws):    
-    print(f"Environment '{step3_env_name}' not found. Creating and registering a new one.")    
-    step3_environment = Environment.from_docker_image(  
-        name=step3_env_name,        
+if step3_env_name not in Environment.list(workspace=ws):
+    print(f"Environment '{step3_env_name}' not found. Creating and registering a new one.")
+    step3_environment = Environment.from_docker_image(
+        name=step3_env_name,
         image="mcr.microsoft.com/azureml/curated/sklearn-1.5",
-        conda_specification=os.path.join("scripts", "register_model", "environment.yaml") 
-    )    
-    step3_environment.register(workspace=ws)    
+        conda_specification=os.path.join("scripts", "register_model", "environment.yaml"),
+    )
+    step3_environment.register(workspace=ws)
     print(f"Environment '{step3_env_name}' registered successfully.")
 
 # Get environment
@@ -194,19 +175,16 @@ register_model_step = PythonScriptStep(
     allow_reuse=False,
 )
 
-# Required, as there is no implicit data dependency between the train and register steps
+# Ensure register runs after train (no implicit data dependency)
 register_model_step.run_after(model_train_step)
 
 # construct the pipeline
 pipeline_steps = [describe_data_step, model_train_step, register_model_step]
 pipeline = Pipeline(workspace=ws, steps=pipeline_steps)
 
-# # Check for errors in the pipeline.
+# Check for errors in the pipeline.
 pipeline_errors = pipeline.validate()
-assert (
-    len(pipeline_errors) == 0
-), f"There are errors in the pipeline.\n{pipeline_errors}"
-
+assert len(pipeline_errors) == 0, f"There are errors in the pipeline.\n{pipeline_errors}"
 
 experiment = Experiment(ws, "training-pipeline")
 
